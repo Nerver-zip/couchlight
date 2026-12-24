@@ -1,0 +1,18 @@
+# Toolchain and build outputs
+.toolchain/
+.gradle/
+.kotlin/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+# Private diagnostics must never be committed
+.private/
+*.pcap
+*.trace
+window_dump*.xml
+.idea/
+*.iml
+__pycache__/
