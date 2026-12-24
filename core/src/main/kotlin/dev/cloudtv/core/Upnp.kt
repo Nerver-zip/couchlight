@@ -147,7 +147,7 @@ private class UpnpError(val code: Int, description: String) : Exception(descript
 class ControlHandler(
     private val library: Library,
     private val mediaUrl: (LibraryNode) -> String,
-    private val onAccessLost: () -> Unit = {},
+    private val onAccessLost: (sourceId: String) -> Unit = {},
 ) {
     fun handle(service: String, call: SoapCall): Pair<Int, String> = try {
         if (call.service != service) throw UpnpError(401, "Invalid Action")
@@ -158,8 +158,8 @@ class ControlHandler(
         200 to Soap.response(service, call.action, values)
     } catch (e: UpnpError) {
         500 to Soap.fault(e.code, e.message!!)
-    } catch (_: AccessLostException) {
-        onAccessLost()
+    } catch (e: SourceLostException) {
+        onAccessLost(e.sourceId)
         500 to Soap.fault(720, "Cannot process the request")
     } catch (_: IOException) {
         500 to Soap.fault(720, "Cannot process the request")

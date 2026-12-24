@@ -22,7 +22,7 @@ class HttpMediaTest {
     private val transfers = CopyOnWriteArrayList<TransferEvent>()
     private val lost = AtomicInteger()
     private val handler = MediaHandler(
-        { token -> if (token == "ok") PublishedMedia("s", "d", "video/mp4") { opener() } else null },
+        { token -> if (token == "ok") PublishedMedia("s", "d", "video/mp4", "a.mp4") { opener() } else null },
         BlockCache(),
         onTransfer = transfers::add,
         onAccessLost = { lost.incrementAndGet() },
@@ -265,7 +265,7 @@ class HttpMediaTest {
 
     @Test
     fun `a reader is released when the body is never written`() {
-        val quick = MediaHandler({ PublishedMedia("s", "d", "video/mp4") { reader } }, BlockCache(), idleReaderMs = 100)
+        val quick = MediaHandler({ PublishedMedia("s", "d", "video/mp4", "a.mp4") { reader } }, BlockCache(), idleReaderMs = 100)
         val response = quick.handle(request(), "any")
         Thread.sleep(1_000)
         assertEquals("a pending response keeps its reader", false, reader.closed)
@@ -278,7 +278,7 @@ class HttpMediaTest {
     @Test
     fun `finishing an old version does not release the new one`() {
         val old = reader
-        val quick = MediaHandler({ PublishedMedia("s", "d", "video/mp4") { reader } }, BlockCache(), idleReaderMs = 100)
+        val quick = MediaHandler({ PublishedMedia("s", "d", "video/mp4", "a.mp4") { reader } }, BlockCache(), idleReaderMs = 100)
         val first = quick.handle(request(), "any")
         old.notCurrent = ContentChangedException("edited")
         val fresh = VirtualReader(500, "v2")

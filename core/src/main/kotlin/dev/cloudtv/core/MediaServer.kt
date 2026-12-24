@@ -13,7 +13,10 @@ data class TraceEvent(
     enum class Kind { SEARCH, DESCRIPTION, CONTROL, EVENT, MEDIA, OTHER }
 }
 
-/** Ties discovery, browsing and streaming together for one publication on one network. */
+/** Who has found this server so far. Televisions do not say when they leave. */
+enum class Viewer { NONE, DEVICE, LG_TV }
+
+/** Ties discovery, browsing and streaming together for one library on one network. */
 class MediaServer(
     private val lan: Lan,
     uuid: String,
@@ -21,16 +24,18 @@ class MediaServer(
     private val version: String,
     private val library: Library,
     private val onTrace: (TraceEvent) -> Unit = {},
-    onAccessLost: () -> Unit = {},
+    onAccessLost: (sourceId: String) -> Unit = {},
 ) {
     private val description = Upnp.deviceDescription(uuid, friendlyName, version)
     private val serverName = "Android/1.0 UPnP/1.0 CloudTvBridge/$version"
     private val cache = BlockCache()
+    private val monitor = PlaybackMonitor()
     private val media = MediaHandler(
         library::media,
         cache,
         onTransfer = { onTrace(TraceEvent(TraceEvent.Kind.MEDIA, it.status, transfer = it)) },
         onAccessLost = onAccessLost,
+        monitor = monitor,
     )
     private val control = ControlHandler(library, ::mediaUrl, onAccessLost)
     private val events = Eventing(lan) { service ->
@@ -53,6 +58,16 @@ class MediaServer(
         }
     }
 
+    @Volatile
+    var viewer = Viewer.NONE
+        private set
+
+    /** What is being watched right now, or null. */
+    val playback: Playback? get() = monitor.current()
+
+    /** Time since somebody last watched or browsed. */
+    val idleMillis: Long get() = monitor.idleMillis()
+
     val baseUrl: String get() = "http://${lan.address.hostAddress}:${http.port}"
 
     fun mediaUrl(node: LibraryNode): String = "$baseUrl/m/${node.token}.${VideoTypes.extensionFor(node.mimeType!!)}"
@@ -66,6 +81,13 @@ class MediaServer(
             stop()
             throw e
         }
+    }
+
+    /** Changes what is shared while the server runs. Streams of sources that stay are not disturbed. */
+    fun publish(roots: List<SharedRoot>, removed: Collection<String>) {
+        library.publish(roots)
+        removed.forEach(media::withdraw)
+        events.publish(Upnp.CONTENT_DIRECTORY)
     }
 
     /** Withdraws the device, closes every connection and invalidates every URL. */
@@ -96,6 +118,10 @@ class MediaServer(
             "/upnp/cms/event" -> Triple(TraceEvent.Kind.EVENT, request.method, events.handle(Upnp.CONNECTION_MANAGER, request))
             else -> Triple(TraceEvent.Kind.OTHER, request.method, HttpResponse(404))
         }
+        val browsing = detail.endsWith("BrowseDirectChildren")
+        if (browsing) monitor.browsed()
+        // Any computer on the network reads the description, so only browsing counts for those.
+        if (client == "lg") viewer = Viewer.LG_TV else if (browsing && viewer == Viewer.NONE) viewer = Viewer.DEVICE
         onTrace(TraceEvent(kind, response.status, client, detail))
         return response
     }

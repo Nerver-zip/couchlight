@@ -18,7 +18,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class DriveApiSourceTest {
+class GoogleDriveApiTest {
     private val size = (5L shl 30) + 99
     private val requests = CopyOnWriteArrayList<HttpExchange>()
     private val sent = AtomicLong()
@@ -43,16 +43,15 @@ class DriveApiSourceTest {
     }
     private val tokenCalls = CopyOnWriteArrayList<String?>()
     private var issued = "t1"
-    private val source = source()
-
-    private fun source(ttl: Long = 60_000) = DriveApiSource(
-        "root1/key1",
+    private val api = GoogleDriveApi(
         { refused -> tokenCalls += refused; issued },
         "http://127.0.0.1:${origin.address.port}",
         maxRetries = 2,
         backoffMs = 1,
-        metadataTtlMs = ttl,
     )
+    private val source = source()
+
+    private fun source(ttl: Long = 60_000) = CloudSource("root1/key1", api, metadataTtlMs = ttl)
 
     @After
     fun stop() = origin.stop(0)
@@ -88,7 +87,7 @@ class DriveApiSourceTest {
         }
     }
 
-    private fun copy(first: Long, last: Long, from: DriveApiSource = source): ByteArray = from.open("vid1").use { reader ->
+    private fun copy(first: Long, last: Long, from: CloudSource = source): ByteArray = from.open("vid1").use { reader ->
         ByteArrayOutputStream().also { MediaTransfer(reader, "drive", "vid1", BlockCache(), retryDelayMs = 1).copy(first, last, it) }.toByteArray()
     }
 
@@ -125,7 +124,7 @@ class DriveApiSourceTest {
         assertEquals("root1/key1", requests[0].requestHeaders.getFirst("X-Goog-Drive-Resource-Keys"))
         assertEquals("p2", requests[1].query()["pageToken"])
         assertEquals("true", requests[1].query()["includeItemsFromAllDrives"])
-        assertEquals("a shortcut is offered only when the user is choosing", listOf("f1", "out/tk"), source.folders("root").map { it.id })
+        assertEquals("a shortcut is offered only when the user is choosing", listOf("f1", "out/tk"), api.children("root").map { it.target ?: it.entry }.filter { it.isContainer }.map { it.id })
     }
 
     @Test

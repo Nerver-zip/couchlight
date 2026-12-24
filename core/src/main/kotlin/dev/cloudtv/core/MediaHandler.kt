@@ -11,6 +11,7 @@ class PublishedMedia(
     val sourceId: String,
     val documentId: String,
     val mimeType: String,
+    val title: String = "",
     val open: () -> OffsetReader,
 )
 
@@ -36,7 +37,8 @@ class MediaHandler(
     private val lookup: (token: String) -> PublishedMedia?,
     private val cache: BlockCache,
     private val onTransfer: (TransferEvent) -> Unit = {},
-    private val onAccessLost: () -> Unit = {},
+    private val onAccessLost: (sourceId: String) -> Unit = {},
+    private val monitor: PlaybackMonitor = PlaybackMonitor(),
     private val maxTransfers: Int = 6,
     private val idleReaderMs: Long = 60_000,
 ) {
@@ -60,7 +62,7 @@ class MediaHandler(
         }
     }
 
-    private inner class Active(val transfer: MediaTransfer, val connection: ClientConnection) {
+    private inner class Active(val transfer: MediaTransfer, val connection: ClientConnection, val sourceId: String) {
         @Volatile var lastProgress = System.nanoTime()
         fun abort() {
             transfer.cancel()
@@ -90,7 +92,7 @@ class MediaHandler(
         val lease = try {
             acquireCurrent(media)
         } catch (_: AccessLostException) {
-            onAccessLost()
+            onAccessLost(media.sourceId)
             return HttpResponse(404)
         } catch (_: NotSeekableException) {
             return HttpResponse(503)
@@ -133,6 +135,19 @@ class MediaHandler(
         }
     }
 
+    /** Ends everything that belongs to one source. The others keep streaming. */
+    fun withdraw(sourceId: String) {
+        val transfers: List<Active>
+        val open: List<SharedReader>
+        synchronized(this) {
+            transfers = active.filter { it.sourceId == sourceId }
+            val keys = readers.keys.filter { it.startsWith("$sourceId\n") }
+            open = keys.mapNotNull(readers::remove)
+        }
+        transfers.forEach(Active::abort)
+        open.forEach { it.reader?.close() }
+    }
+
     /** Aborts every transfer and closes every reader. */
     fun stop() {
         val transfers: List<Active>
@@ -167,7 +182,8 @@ class MediaHandler(
             var sent = 0L
             var firstByte = -1L
             var completed = false
-            val entry = Active(MediaTransfer(reader, media.sourceId, media.documentId, cache), connection)
+            val entry = Active(MediaTransfer(reader, media.sourceId, media.documentId, cache), connection, media.sourceId)
+            val stream = monitor.opened(media.title)
             try {
                 register(entry)
                 val progress = object : OutputStream() {
@@ -177,18 +193,20 @@ class MediaHandler(
                         out.write(bytes, offset, count)
                         sent += count
                         entry.lastProgress = System.nanoTime()
+                        monitor.progress(stream, count)
                     }
                 }
                 entry.transfer.copy(first, last, progress)
                 completed = true
             } catch (e: AccessLostException) {
                 discard(media, reader)
-                onAccessLost()
+                onAccessLost(media.sourceId)
                 throw e
             } catch (e: ContentChangedException) {
                 discard(media, reader)
                 throw e
             } finally {
+                monitor.closed(stream)
                 synchronized(this@MediaHandler) { active -= entry }
                 val end = System.nanoTime()
                 onTransfer(
