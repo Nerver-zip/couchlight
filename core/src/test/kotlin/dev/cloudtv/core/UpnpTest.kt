@@ -33,8 +33,8 @@ class UpnpTest {
     private var now = 0L
     private val traces = CopyOnWriteArrayList<TraceEvent>()
     private val lost = AtomicInteger()
-    private val library = Library(Publication.Folder(source, "s"), "Filmes", ByteArray(32) { 7 }, clock = { now })
-    private val server = MediaServer(loopback, UUID, "Fone & Cia", "0.1", library, traces::add, lost::incrementAndGet)
+    private val library = Library(listOf(SharedRoot("s", "Movies", source)), "Filmes", ByteArray(32) { 7 }, clock = { now })
+    private val server = MediaServer(loopback, UUID, "Fone & Cia", "0.1", library, traces::add, { lost.incrementAndGet() })
     private val port = server.baseUrl.substringAfterLast(':').toInt()
 
     @After
@@ -199,19 +199,19 @@ class UpnpTest {
     fun `ids survive a restart but media urls do not`() {
         browse("0")
         val first = library.children("0").first { !it.isContainer }
-        val again = Library(Publication.Folder(source, "s"), "Filmes", ByteArray(32) { 7 })
+        val again = Library(listOf(SharedRoot("s", "Movies", source)), "Filmes", ByteArray(32) { 7 })
         val second = again.children("0").first { !it.isContainer }
         assertEquals(first.id, second.id)
         assertNotEquals(first.token, second.token)
         assertNull(again.media(first.token!!))
         assertNotNull(library.media(first.token))
-        val other = Library(Publication.Folder(source, "s"), "Filmes", ByteArray(32) { 8 })
+        val other = Library(listOf(SharedRoot("s", "Movies", source)), "Filmes", ByteArray(32) { 8 })
         assertNotEquals(first.id, other.children("0").first { !it.isContainer }.id)
     }
 
     @Test
     fun `publishes only what was selected`() {
-        val chosen = Library(Publication.Videos(source, "s", listOf(video("doc-b", "one.mp4"))), "Filmes", ByteArray(32))
+        val chosen = Library(listOf(SharedRoot("s", "Movies", source, only = listOf(video("doc-b", "one.mp4")))), "Filmes", ByteArray(32))
         assertEquals(listOf("one.mp4"), chosen.children("0").map { it.title })
         assertEquals("nothing is listed at the source", 0, source.lists.get())
     }
