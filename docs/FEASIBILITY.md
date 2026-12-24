@@ -91,12 +91,15 @@ Facts checked in Google's documentation on 2026-12-24:
 | Throughput | LAN | 16-20 Mb/s, far above the 2.7-3.2 Mb/s of a 2.4-2.9 GB two-hour movie | PASS |
 | Simulated playback, 10 minutes, first run | LAN, phone screen off for only 452 s of it | 30 s pause resumed on the same connection, seeks 0.14 s and 0.10 s, 600 s with 0 stalls, peak PSS 99 MiB | PASS, but not full screen-off evidence |
 | Simulated playback, 10 minutes, second run | LAN, phone screen off | pause and seeks passed, then the stream stalled about 130 s after the second seek and the client gave up after 30 s without data | FAIL, see below |
+| Simulated playback, 10 minutes, new app | LAN, screen off for 9 min 28 s, then the owner unlocked the phone | 30 s pause resumed on the same connection, seeks 0.11 s and 0.15 s, 600 s with 0 stalls | PASS, short of the full screen-off time |
+| Simulated playback, 10 minutes, final build | LAN, the owner unlocked the phone after 86 s | 30 s pause resumed on the same connection, seeks 0.20 s and 0.53 s, 600 s with 0 stalls, peak PSS 99 MiB | PASS, but no screen-off evidence |
 | Discovery after the phone changed access point | LAN, screen off | 0 answers to multicast searches while HTTP still worked. A fresh multicast join restored it, so the membership is now renewed every 30 s | Fixed, not yet repeated across a real access point change |
 
 The second run stalled within seconds of the phone moving from a 2.4 GHz to a 5 GHz access point, and it
 moved again 24 s later. The timing points to the network change, but the cause is not proven. The
-service kept running and its address did not change. The app holds no Wi-Fi or wake lock. How a TV
-reacts to such a stall is not known.
+service kept running and its address did not change. The stall has not come back in three later runs or
+on the TV, which kept playing through at least four such changes. The app holds no Wi-Fi or wake lock,
+because no measurement asks for one.
 
 ## The app around the server
 
@@ -134,3 +137,11 @@ requested. The TV ran on an earlier build of the same server, with one shared fo
 
 Once, playback stopped for a few seconds after a jump. At that moment a simulated second player was
 using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again without it.
+
+## Open points
+
+1. Ten minutes on the TV with the phone locked, and one look at the TV after Stop.
+2. Google Drive with a real account: needs the OAuth client, then a movie, a shared folder and a
+   shortcut to play.
+3. Battery use, which cannot be measured while USB is connected.
+4. The optimised release build was built and audited, but not run on a phone.
