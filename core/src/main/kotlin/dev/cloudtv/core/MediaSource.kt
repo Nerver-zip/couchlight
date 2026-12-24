@@ -94,6 +94,10 @@ interface MediaSource {
     @Throws(IOException::class)
     fun list(containerId: String?): Listing
 
+    /** Current metadata of one document. */
+    @Throws(IOException::class)
+    fun entry(id: String): MediaEntry
+
     @Throws(IOException::class)
     fun open(id: String): OffsetReader
 }

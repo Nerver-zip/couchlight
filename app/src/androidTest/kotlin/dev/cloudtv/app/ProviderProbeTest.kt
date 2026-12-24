@@ -30,7 +30,7 @@ class ProviderProbeTest {
     @Test
     fun listGrantedTree() {
         assumeTrue(args.getString("probe") == "list")
-        val tree = checkNotNull(access.folder) { "no folder selected" }
+        val tree = checkNotNull(access.folder as? FolderRef.Saf) { "no folder selected" }.tree
         val documents = SafDocuments(context.contentResolver)
         val start = SystemClock.elapsedRealtime()
         val rootId = DocumentsContract.getTreeDocumentId(tree)
@@ -81,7 +81,7 @@ class ProviderProbeTest {
             return DocumentsContract.buildDocumentUri("${context.packageName}.fixture", index)
         }
         if (kind == "video") return access.videos[index.toInt()]
-        val tree = checkNotNull(access.folder) { "no folder selected" }
+        val tree = checkNotNull(access.folder as? FolderRef.Saf) { "no folder selected" }.tree
         val children = SafDocuments(context.contentResolver)
             .children(tree, DocumentsContract.getTreeDocumentId(tree)).entries
         return DocumentsContract.buildDocumentUriUsingTree(tree, children[index.toInt()].id)

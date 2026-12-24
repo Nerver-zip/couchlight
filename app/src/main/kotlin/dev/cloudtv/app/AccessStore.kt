@@ -13,17 +13,17 @@ import java.util.UUID
 /** How long the app may keep using something the user picked. */
 enum class AccessKind { PERSISTENT, SESSION_ONLY, LOST }
 
+/** A folder the user granted, either through the system picker or through the Drive API. */
+sealed interface FolderRef {
+    data class Saf(val tree: Uri) : FolderRef
+    data class Drive(val id: String, val title: String) : FolderRef
+}
+
 /** Exactly what the user asked to show on the network. */
 sealed interface Selection {
-    val uris: List<Uri>
-
-    data class Videos(override val uris: List<Uri>) : Selection
-    data class FolderVideo(val tree: Uri, val documentId: String) : Selection {
-        override val uris get() = listOf(tree)
-    }
-    data class WholeFolder(val tree: Uri) : Selection {
-        override val uris get() = listOf(tree)
-    }
+    data class Videos(val uris: List<Uri>) : Selection
+    data class FolderVideo(val folder: FolderRef, val documentId: String) : Selection
+    data class WholeFolder(val folder: FolderRef) : Selection
 }
 
 /** Remembers the user's selections privately and keeps them in step with the real URI grants. */
@@ -33,7 +33,19 @@ class AccessStore(context: Context) {
     private val prefs = app.getSharedPreferences("access", Context.MODE_PRIVATE)
     private val identity = app.getSharedPreferences("identity", Context.MODE_PRIVATE)
 
-    val folder: Uri? get() = prefs.getString(KEY_FOLDER, null)?.let(Uri::parse)
+    val folder: FolderRef?
+        get() {
+            prefs.getString(KEY_FOLDER, null)?.let { return FolderRef.Saf(Uri.parse(it)) }
+            val id = prefs.getString(KEY_DRIVE_FOLDER, null) ?: return null
+            return FolderRef.Drive(id, prefs.getString(KEY_DRIVE_TITLE, null).orEmpty())
+        }
+
+    private val grantedUris: List<Uri> get() = listOfNotNull((folder as? FolderRef.Saf)?.tree) + videos
+
+    /** The account that consented, so that later requests do not ask which one to use. */
+    var driveAccount: String?
+        get() = identity.getString(KEY_DRIVE_ACCOUNT, null)
+        set(value) = identity.edit().putString(KEY_DRIVE_ACCOUNT, value).apply()
 
     /** Selected videos in the order they were picked. */
     val videos: List<Uri>
@@ -50,25 +62,30 @@ class AccessStore(context: Context) {
 
     val selection: Selection?
         get() {
-            val tree = folder
-            if (tree == null) return videos.takeIf { it.isNotEmpty() }?.let(Selection::Videos)
-            if (wholeFolder) return Selection.WholeFolder(tree)
-            return folderVideo?.let { Selection.FolderVideo(tree, it) }
+            val chosen = folder ?: return videos.takeIf { it.isNotEmpty() }?.let(Selection::Videos)
+            if (wholeFolder) return Selection.WholeFolder(chosen)
+            return folderVideo?.let { Selection.FolderVideo(chosen, it) }
         }
 
     /** Replaces whatever was selected before. */
     fun saveFolder(uri: Uri, offeredFlags: Int): AccessKind {
         val kind = take(uri, offeredFlags)
-        (listOfNotNull(folder) + videos).filter { it != uri }.forEach(::release)
+        grantedUris.filter { it != uri }.forEach(::release)
         prefs.edit().clear().putString(KEY_FOLDER, uri.toString()).apply()
         return kind
+    }
+
+    /** Replaces whatever was selected before. */
+    fun saveDriveFolder(id: String, title: String) {
+        grantedUris.forEach(::release)
+        prefs.edit().clear().putString(KEY_DRIVE_FOLDER, id).putString(KEY_DRIVE_TITLE, title).apply()
     }
 
     /** Adds to the videos picked before and drops a previously selected folder. */
     fun addVideos(uris: List<Uri>, offeredFlags: Int): AccessKind {
         val kinds = uris.map { take(it, offeredFlags) }
         val merged = LinkedHashSet(videos.map(Uri::toString)).apply { addAll(uris.map(Uri::toString)) }
-        folder?.let(::release)
+        (folder as? FolderRef.Saf)?.let { release(it.tree) }
         prefs.edit().clear().putString(KEY_VIDEOS, merged.joinToString("\n")).apply()
         return if (kinds.all { it == AccessKind.PERSISTENT }) AccessKind.PERSISTENT else AccessKind.SESSION_ONLY
     }
@@ -87,6 +104,7 @@ class AccessStore(context: Context) {
     fun forget() {
         resolver.persistedUriPermissions.forEach { release(it.uri) }
         prefs.edit().clear().apply()
+        driveAccount = null
     }
 
     /** Random, so it says nothing about the phone, and stable, so renderers recognise the server. */
@@ -128,6 +146,9 @@ class AccessStore(context: Context) {
         const val KEY_VIDEOS = "videos"
         const val KEY_WHOLE_FOLDER = "wholeFolder"
         const val KEY_FOLDER_VIDEO = "folderVideo"
+        const val KEY_DRIVE_FOLDER = "driveFolder"
+        const val KEY_DRIVE_TITLE = "driveTitle"
+        const val KEY_DRIVE_ACCOUNT = "driveAccount"
         const val KEY_UUID = "uuid"
         const val KEY_SECRET = "secret"
     }

@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.CancellationSignal
@@ -15,6 +16,7 @@ import android.os.IBinder
 import dev.cloudtv.core.AccessLostException
 import dev.cloudtv.core.Library
 import dev.cloudtv.core.MediaServer
+import dev.cloudtv.core.MediaSource
 import dev.cloudtv.core.NotSeekableException
 import dev.cloudtv.core.Publication
 import java.io.IOException
@@ -106,36 +108,46 @@ class ShareService : Service() {
     }
 
     /** Checks that the selection can really be served before anything becomes visible. */
-    private fun publicationOf(access: AccessStore, selection: Selection): Publication {
-        if (selection.uris.any { access.accessTo(it) == AccessKind.LOST }) throw StartFailure(StopReason.ACCESS_LOST)
-        if (selection.uris.any(SafSource::downloadsBeforeOpening)) throw StartFailure(StopReason.DOWNLOADS_FIRST)
-        val persistent = selection.uris.all(access::isPersisted)
-        return when (selection) {
-            is Selection.Videos -> {
-                val source = SafSource.documents(contentResolver, selection.uris, persistent)
-                val entries = selection.uris.map(source::describe)
-                entries.forEach { verifySeekable(source, it.id) }
-                Publication.Videos(source, SOURCE_VIDEOS, entries)
-            }
-            is Selection.FolderVideo -> {
-                val source = SafSource.folder(contentResolver, selection.tree, persistent)
-                verifySeekable(source, selection.documentId)
-                Publication.Videos(source, SOURCE_FOLDER, listOf(source.entry(selection.documentId)))
-            }
-            is Selection.WholeFolder -> {
-                val source = SafSource.folder(contentResolver, selection.tree, persistent)
-                source.list(null)
-                Publication.Folder(source, SOURCE_FOLDER)
-            }
+    private fun publicationOf(access: AccessStore, selection: Selection): Publication = when (selection) {
+        is Selection.Videos -> {
+            requireReadable(access, selection.uris)
+            val source = SafSource.documents(contentResolver, selection.uris, selection.uris.all(access::isPersisted))
+            val entries = selection.uris.map(source::describe)
+            entries.forEach { verifySeekable(source, it.id) }
+            Publication.Videos(source, SOURCE_VIDEOS, entries)
+        }
+        is Selection.FolderVideo -> {
+            val source = sourceOf(access, selection.folder)
+            verifySeekable(source, selection.documentId)
+            Publication.Videos(source, SOURCE_FOLDER, listOf(source.entry(selection.documentId)))
+        }
+        is Selection.WholeFolder -> {
+            val source = sourceOf(access, selection.folder)
+            source.list(null)
+            Publication.Folder(source, SOURCE_FOLDER)
         }
     }
 
+    private fun sourceOf(access: AccessStore, folder: FolderRef): MediaSource = when (folder) {
+        is FolderRef.Saf -> {
+            requireReadable(access, listOf(folder.tree))
+            SafSource.folder(contentResolver, folder.tree, access.isPersisted(folder.tree))
+        }
+        is FolderRef.Drive -> DriveAuth(this).source(folder.id)
+    }
+
+    private fun requireReadable(access: AccessStore, uris: List<Uri>) {
+        if (uris.any { access.accessTo(it) == AccessKind.LOST }) throw StartFailure(StopReason.ACCESS_LOST)
+        if (uris.any(SafSource::downloadsBeforeOpening)) throw StartFailure(StopReason.DOWNLOADS_FIRST)
+    }
+
     /** Reads the last byte, within a time limit, so that pipes and staging providers are caught. */
-    private fun verifySeekable(source: SafSource, id: String) {
+    private fun verifySeekable(source: MediaSource, id: String) {
         val signal = CancellationSignal()
         val check = probes.submit(
             Callable {
-                source.open(id, signal).use { reader ->
+                val opened = if (source is SafSource) source.open(id, signal) else source.open(id)
+                opened.use { reader ->
                     if (reader.length > 0 && reader.readAt(reader.length - 1, ByteArray(1), 0, 1) != 1) {
                         throw NotSeekableException("last byte is not readable")
                     }
@@ -146,7 +158,7 @@ class ShareService : Service() {
             check.get(OPEN_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         } catch (_: TimeoutException) {
             signal.cancel()
-            throw StartFailure(StopReason.DOWNLOADS_FIRST)
+            throw StartFailure(if (source is SafSource) StopReason.DOWNLOADS_FIRST else StopReason.SOURCE_FAILED)
         } catch (e: ExecutionException) {
             throw e.cause as? IOException ?: IOException("source failed", e.cause)
         }

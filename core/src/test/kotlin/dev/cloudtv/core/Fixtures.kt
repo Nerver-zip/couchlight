@@ -67,6 +67,7 @@ class FakeSource(
         lists.incrementAndGet()
         return tree[containerId] ?: throw IOException("missing")
     }
+    override fun entry(id: String): MediaEntry = tree.values.flatMap { it.entries }.first { it.id == id }
     override fun open(id: String): OffsetReader {
         opens.incrementAndGet()
         return opener(id)

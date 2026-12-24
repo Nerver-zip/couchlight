@@ -36,8 +36,7 @@ class SafSource private constructor(
     /** Metadata of a picked document, with an id that [open] understands. */
     fun describe(document: Uri): MediaEntry = documents.metadata(document).copy(id = document.toString())
 
-    /** Current metadata of a document that this source listed or described. */
-    fun entry(id: String): MediaEntry = documents.metadata(uriOf(id)).copy(id = id)
+    override fun entry(id: String): MediaEntry = documents.metadata(uriOf(id)).copy(id = id)
 
     override fun open(id: String): OffsetReader = open(id, null)
 
