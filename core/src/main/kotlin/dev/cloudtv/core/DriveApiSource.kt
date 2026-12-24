@@ -128,6 +128,14 @@ class DriveApiSource(
         @Volatile private var checkedAt = System.nanoTime()
         @Volatile private var closed = false
 
+        /** A range alone cannot tell whether the bytes still belong to the version being served. */
+        override fun ensureCurrent() {
+            if (System.nanoTime() - checkedAt <= TimeUnit.MILLISECONDS.toNanos(metadataTtlMs)) return
+            val now = metadata(id)
+            if (now.version != version || now.entry.size != length) throw ContentChangedException("file changed")
+            checkedAt = System.nanoTime()
+        }
+
         override fun readAt(position: Long, buffer: ByteArray, offset: Int, count: Int): Int {
             if (position >= length) return -1
             if (count == 0) return 0
@@ -137,12 +145,7 @@ class DriveApiSource(
         override fun openStream(position: Long, count: Long): RangeStream {
             if (closed) throw IOException("reader closed")
             require(position >= 0 && count > 0 && position + count <= length) { "range outside the file" }
-            // A range alone cannot tell whether the bytes still belong to the version being served.
-            if (System.nanoTime() - checkedAt > TimeUnit.MILLISECONDS.toNanos(metadataTtlMs)) {
-                val now = metadata(id)
-                if (now.version != version || now.entry.size != length) throw ContentChangedException("file changed")
-                checkedAt = System.nanoTime()
-            }
+            ensureCurrent()
             val last = position + count - 1
             val connection = request("$baseUrl/files/${fileId(id)}?alt=media&supportsAllDrives=true", id, "bytes=$position-$last")
             try {

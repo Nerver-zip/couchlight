@@ -23,6 +23,7 @@ import java.io.IOException
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -35,6 +36,8 @@ class ShareService : Service() {
     /** Runs start and stop in order, away from the main thread. */
     private val control = Executors.newSingleThreadExecutor()
     private val probes = Executors.newCachedThreadPool()
+    private val watchdog = Executors.newSingleThreadScheduledExecutor()
+    private var grantCheck: ScheduledFuture<*>? = null
     private lateinit var wifi: WifiLan
     private var multicast: WifiManager.MulticastLock? = null
     private var server: MediaServer? = null
@@ -74,6 +77,7 @@ class ShareService : Service() {
         }
         control.shutdown()
         probes.shutdownNow()
+        watchdog.shutdownNow()
         super.onDestroy()
     }
 
@@ -94,6 +98,7 @@ class ShareService : Service() {
             if (ending.get()) return
             acquireMulticast()
             created.start()
+            watchGrants(access, selection)
             wifi.watch(network, lan) { end(StopReason.NETWORK_CHANGED) }
             if (!ending.get()) ShareStatus.update(ShareState.On(name, wifi.isMetered(network)))
         } catch (e: StartFailure) {
@@ -134,6 +139,24 @@ class ShareService : Service() {
             SafSource.folder(contentResolver, folder.tree, access.isPersisted(folder.tree))
         }
         is FolderRef.Drive -> DriveAuth(this).source(folder.id)
+    }
+
+    /**
+     * Android does not announce a revoked grant, and a stream that is already open keeps working.
+     * Withdrawing access must stop it anyway.
+     */
+    private fun watchGrants(access: AccessStore, selection: Selection) {
+        val uris = urisOf(selection)
+        if (uris.isEmpty()) return
+        grantCheck = watchdog.scheduleWithFixedDelay({
+            if (uris.any { access.accessTo(it) == AccessKind.LOST }) end(StopReason.ACCESS_LOST)
+        }, GRANT_CHECK_SECONDS, GRANT_CHECK_SECONDS, TimeUnit.SECONDS)
+    }
+
+    private fun urisOf(selection: Selection): List<Uri> = when (selection) {
+        is Selection.Videos -> selection.uris
+        is Selection.FolderVideo -> listOfNotNull((selection.folder as? FolderRef.Saf)?.tree)
+        is Selection.WholeFolder -> listOfNotNull((selection.folder as? FolderRef.Saf)?.tree)
     }
 
     private fun requireReadable(access: AccessStore, uris: List<Uri>) {
@@ -179,6 +202,8 @@ class ShareService : Service() {
     }
 
     private fun release() {
+        grantCheck?.cancel(false)
+        grantCheck = null
         wifi.unwatch()
         server?.stop()
         server = null
@@ -218,6 +243,7 @@ class ShareService : Service() {
         private const val CHANNEL = "sharing"
         private const val NOTIFICATION = 1
         private const val OPEN_TIMEOUT_SECONDS = 10L
+        private const val GRANT_CHECK_SECONDS = 2L
         private const val SOURCE_VIDEOS = "videos"
         private const val SOURCE_FOLDER = "folder"
 

@@ -57,17 +57,20 @@ class SafSource private constructor(
     ) : OffsetReader by reader {
         @Volatile private var checkedAt = SystemClock.elapsedRealtime()
 
+        override fun ensureCurrent() {
+            if (SystemClock.elapsedRealtime() - checkedAt <= CHECK_INTERVAL_MS) return
+            if (currentVersion() != reader.version) throw ContentChangedException("document changed")
+            checkedAt = SystemClock.elapsedRealtime()
+        }
+
         override fun openStream(position: Long, count: Long): RangeStream {
-            if (SystemClock.elapsedRealtime() - checkedAt > CHECK_INTERVAL_MS) {
-                if (currentVersion() != reader.version) throw ContentChangedException("document changed")
-                checkedAt = SystemClock.elapsedRealtime()
-            }
+            ensureCurrent()
             return reader.openStream(position, count)
         }
     }
 
     companion object {
-        private const val CHECK_INTERVAL_MS = 3_000L
+        private const val CHECK_INTERVAL_MS = 2_000L
 
         fun folder(resolver: ContentResolver, tree: Uri, persistent: Boolean) =
             SafSource(resolver, tree, persistent, !downloadsBeforeOpening(tree))

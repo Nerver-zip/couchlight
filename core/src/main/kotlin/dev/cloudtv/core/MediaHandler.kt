@@ -75,7 +75,7 @@ class MediaHandler(
         if (features != null && features != "1") return HttpResponse(400)
 
         val reader = try {
-            acquire(media)
+            acquireCurrent(media)
         } catch (_: AccessLostException) {
             onAccessLost()
             return HttpResponse(404)
@@ -194,6 +194,21 @@ class MediaHandler(
             oldest
         }
         evicted?.abort()
+    }
+
+    /** Checks before any header is sent, because afterwards an error can only break the connection. */
+    private fun acquireCurrent(media: PublishedMedia): OffsetReader {
+        val reader = acquire(media)
+        try {
+            reader.ensureCurrent()
+            return reader
+        } catch (e: IOException) {
+            release(media)
+            if (e is AccessLostException || e is ContentChangedException) discard(media, reader)
+            if (e !is ContentChangedException) throw e
+        }
+        // The document was replaced. A new request may have the new version.
+        return acquire(media)
     }
 
     private fun acquire(media: PublishedMedia): OffsetReader {
