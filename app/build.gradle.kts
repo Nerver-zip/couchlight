@@ -28,8 +28,13 @@ android {
     buildTypes {
         debug {
             // Android interprets debuggable apps, which makes every animation stutter. Build with
-            // -Psmooth to judge how the app feels. Device tests need the normal debug build.
-            isDebuggable = !providers.gradleProperty("smooth").isPresent
+            // -Psmooth to judge how the app feels. It also shrinks the code exactly like a release, so
+            // the optimised code can be tried on a phone. Device tests need the normal debug build.
+            val smooth = providers.gradleProperty("smooth").isPresent
+            isDebuggable = !smooth
+            isMinifyEnabled = smooth
+            isShrinkResources = smooth
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         release {
             isMinifyEnabled = true
