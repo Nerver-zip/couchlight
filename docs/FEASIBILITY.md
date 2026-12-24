@@ -97,8 +97,8 @@ Facts checked in Google's documentation on 2026-12-24:
 
 The second run stalled within seconds of the phone moving from a 2.4 GHz to a 5 GHz access point, and it
 moved again 24 s later. The timing points to the network change, but the cause is not proven. The
-service kept running and its address did not change. The stall has not come back in three later runs or
-on the TV, which kept playing through at least four such changes. The app holds no Wi-Fi or wake lock,
+service kept running and its address did not change. The stall has not come back in two later full runs,
+where access point changes were not recorded, nor on the TV, which kept playing through at least four. The app holds no Wi-Fi or wake lock,
 because no measurement asks for one.
 
 ## The app around the server
