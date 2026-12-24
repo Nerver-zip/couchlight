@@ -81,7 +81,7 @@ Facts checked in Google's documentation on 2026-12-24:
 | Check | Environment | Result | Verdict |
 | --- | --- | --- | --- |
 | Core tests | JVM | 72 tests, including a second provider that works differently from Drive. Injected faults in offsets, reaping, release and shutdown were caught | PASS |
-| Device tests | phone | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface | PASS, 18 tests |
+| Device tests | phone | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface, a spoken name and a finger-sized target for everything that can be tapped | PASS, 19 tests |
 | Discovery, descriptions, browsing, HEAD, ranges, 416, overlap, disconnects | second machine on the LAN | 37 of 37 on the fixture, 36 of 36 on a real MP4 | PASS |
 | Independent player | `ffmpeg` on the second machine | frames at 0, 20, 50 and 80 % equal those of the original file | PASS |
 | Stop during playback | LAN | stream cut, old URL dead, server undiscoverable, no service or multicast lock left | PASS |
@@ -114,6 +114,9 @@ Checked on the phone through its interface, with a second machine playing a movi
 | Nobody watching | sharing ended by itself after 64 s with the limit set to one minute | PASS |
 | Stop | server not discoverable, notification gone | PASS |
 | Permission of a removed place | given back once Undo has expired | PASS |
+| Wi-Fi switched off while a movie streams | sharing ended within about a second, no service, lock or notification left, and it stayed off when the Wi-Fi came back | PASS. The message told people to use a network that was gone, and was reworded |
+| Optimised code, shrunk like a release, build with `-Psmooth` | starts, shares, is found by the TV, 14 of 14 network checks, no crash | PASS |
+| Animations turned off in Android | screen tests pass and the picture stands still | PASS |
 | Light and dark theme, 130 % text, Portuguese | screenshots reviewed | PASS |
 | Smoothness when sharing starts, build with `-Psmooth` | 2 % late frames, 99th percentile 27-38 ms | PASS |
 | Smoothness of the normal debug build | 11-15 % late frames, 99th percentile 250-300 ms. Android interprets debuggable apps | expected |
@@ -145,4 +148,6 @@ using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again
 2. Google Drive with a real account: needs the OAuth client, then a movie, a shared folder and a
    shortcut to play.
 3. Battery use, which cannot be measured while USB is connected.
-4. The optimised release build was built and audited, but not run on a phone.
+4. The release APK itself is unsigned and was only built and audited. The same optimised code ran on
+   the phone with the debug signature.
+5. TalkBack itself was not operated. The tests check what it is given to say.

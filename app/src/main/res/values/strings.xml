@@ -89,7 +89,7 @@
     <string name="problem_no_wifi_title">Not on Wi-Fi</string>
     <string name="problem_no_wifi">Connect this phone to the same Wi-Fi as your TV, then share again.</string>
     <string name="problem_network_changed_title">The Wi-Fi changed</string>
-    <string name="problem_network_changed">Sharing stopped to stay on one network. Share again to use this one.</string>
+    <string name="problem_network_changed">Sharing stopped. Check that this phone is on the same Wi-Fi as your TV, then share again.</string>
     <string name="problem_access_lost_title">Access ended</string>
     <string name="problem_access_lost">The permission to read your movies is gone. Choose the place again.</string>
     <string name="problem_downloads_first_title">This cannot be streamed</string>

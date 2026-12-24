@@ -4,15 +4,19 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -22,7 +26,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.cloudtv.app.ui.AccountRow
 import dev.cloudtv.app.ui.AppTheme
 import dev.cloudtv.app.ui.ChooserActions
 import dev.cloudtv.app.ui.CloudOption
@@ -35,6 +42,7 @@ import dev.cloudtv.core.MediaEntry
 import dev.cloudtv.core.Playback
 import dev.cloudtv.core.Viewer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -135,6 +143,45 @@ class ScreensTest {
         }
         compose.onNodeWithTag("share").assertIsDisplayed()
         compose.onNodeWithTag("headline").assertIsDisplayed()
+    }
+
+    /** What TalkBack can say, and what a finger can hit, for everything on screen that reacts to a tap. */
+    private fun assertEveryTargetIsNamedAndLargeEnough(screen: String) {
+        val targets = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        assertTrue("$screen has nothing to tap", targets.isNotEmpty())
+        for (node in targets) {
+            val name = node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty() +
+                node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } +
+                listOfNotNull(node.config.getOrNull(SemanticsProperties.EditableText)?.text)
+            assertTrue("$screen: a target has no name", name.any(String::isNotBlank))
+            val size = with(compose.density) { DpSize(node.touchBoundsInRoot.width.toDp(), node.touchBoundsInRoot.height.toDp()) }
+            assertTrue("$screen: $name is only $size", size.width >= 47.5.dp && size.height >= 47.5.dp)
+        }
+    }
+
+    @Test
+    fun everyTargetHasANameAndFitsAFinger() {
+        val screens = linkedMapOf<String, @Composable () -> Unit>(
+            "first run" to { Home(ShareState.Off(), emptyList()) },
+            "sharing" to { Home(ShareState.On("Living room", metered = true)) },
+            "trouble" to { Home(ShareState.Off(), listOf(folder.copy(problem = Problem.ACCESS_LOST))) },
+            "settings" to {
+                val account = AccountRow("google-drive", R.string.provider_google_drive, R.drawable.ic_cloud, "someone")
+                AppTheme { SettingsScreen("Living room", "Phone", 60, listOf(account), "1", SettingsActions(language = {})) }
+            },
+            "folder chooser" to {
+                val level = Browser.Level.Loaded(listOf(MediaEntry("1", "Films", "", isContainer = true)), videos = 0)
+                AppTheme { FolderChooser(emptyList(), level, canChoose = true, ChooserActions()) }
+            },
+            "folder failed" to { AppTheme { FolderChooser(emptyList(), Browser.Level.Failed, canChoose = false, ChooserActions()) } },
+        )
+        var shown by mutableStateOf(screens.keys.first())
+        compose.setContent { key(shown) { screens.getValue(shown)() } }
+        for (screen in screens.keys) {
+            shown = screen
+            compose.waitForIdle()
+            assertEveryTargetIsNamedAndLargeEnough(screen)
+        }
     }
 
     @Test

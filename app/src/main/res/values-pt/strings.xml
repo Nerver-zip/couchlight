@@ -88,7 +88,7 @@
     <string name="problem_no_wifi_title">Sem Wi-Fi</string>
     <string name="problem_no_wifi">Conecte o telefone ao mesmo Wi-Fi da TV e compartilhe de novo.</string>
     <string name="problem_network_changed_title">O Wi-Fi mudou</string>
-    <string name="problem_network_changed">O compartilhamento parou para não trocar de rede sozinho. Compartilhe de novo para usar esta.</string>
+    <string name="problem_network_changed">O compartilhamento parou. Confira se o telefone está no mesmo Wi-Fi da TV e compartilhe de novo.</string>
     <string name="problem_access_lost_title">O acesso acabou</string>
     <string name="problem_access_lost">A permissão para ler seus filmes acabou. Escolha o lugar de novo.</string>
     <string name="problem_downloads_first_title">Isto não pode ser transmitido</string>
