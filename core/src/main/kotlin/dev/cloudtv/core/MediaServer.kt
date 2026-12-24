@@ -33,7 +33,7 @@ class MediaServer(
         onAccessLost = onAccessLost,
     )
     private val control = ControlHandler(library, ::mediaUrl, onAccessLost)
-    private val events = Eventing { service ->
+    private val events = Eventing(lan) { service ->
         if (service == Upnp.CONTENT_DIRECTORY) listOf("SystemUpdateID" to library.updateId.toString())
         else listOf("SourceProtocolInfo" to Upnp.sourceProtocolInfo, "SinkProtocolInfo" to "", "CurrentConnectionIDs" to "0")
     }

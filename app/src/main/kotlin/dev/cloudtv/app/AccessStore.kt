@@ -3,15 +3,35 @@ package dev.cloudtv.app
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Process
+import java.security.SecureRandom
+import java.util.Base64
+import java.util.UUID
 
 /** How long the app may keep using something the user picked. */
 enum class AccessKind { PERSISTENT, SESSION_ONLY, LOST }
 
+/** Exactly what the user asked to show on the network. */
+sealed interface Selection {
+    val uris: List<Uri>
+
+    data class Videos(override val uris: List<Uri>) : Selection
+    data class FolderVideo(val tree: Uri, val documentId: String) : Selection {
+        override val uris get() = listOf(tree)
+    }
+    data class WholeFolder(val tree: Uri) : Selection {
+        override val uris get() = listOf(tree)
+    }
+}
+
 /** Remembers the user's selections privately and keeps them in step with the real URI grants. */
 class AccessStore(context: Context) {
-    private val resolver: ContentResolver = context.applicationContext.contentResolver
-    private val prefs = context.applicationContext.getSharedPreferences("access", Context.MODE_PRIVATE)
+    private val app: Context = context.applicationContext
+    private val resolver: ContentResolver = app.contentResolver
+    private val prefs = app.getSharedPreferences("access", Context.MODE_PRIVATE)
+    private val identity = app.getSharedPreferences("identity", Context.MODE_PRIVATE)
 
     val folder: Uri? get() = prefs.getString(KEY_FOLDER, null)?.let(Uri::parse)
 
@@ -19,29 +39,68 @@ class AccessStore(context: Context) {
     val videos: List<Uri>
         get() = prefs.getString(KEY_VIDEOS, null)?.split('\n')?.filter(String::isNotEmpty)?.map(Uri::parse).orEmpty()
 
+    /** Publishing everything under the folder is a separate choice that starts out off. */
+    var wholeFolder: Boolean
+        get() = prefs.getBoolean(KEY_WHOLE_FOLDER, false)
+        set(value) = prefs.edit().putBoolean(KEY_WHOLE_FOLDER, value).apply()
+
+    var folderVideo: String?
+        get() = prefs.getString(KEY_FOLDER_VIDEO, null)
+        set(value) = prefs.edit().putString(KEY_FOLDER_VIDEO, value).apply()
+
+    val selection: Selection?
+        get() {
+            val tree = folder
+            if (tree == null) return videos.takeIf { it.isNotEmpty() }?.let(Selection::Videos)
+            if (wholeFolder) return Selection.WholeFolder(tree)
+            return folderVideo?.let { Selection.FolderVideo(tree, it) }
+        }
+
+    /** Replaces whatever was selected before. */
     fun saveFolder(uri: Uri, offeredFlags: Int): AccessKind {
-        val previous = folder
         val kind = take(uri, offeredFlags)
-        prefs.edit().putString(KEY_FOLDER, uri.toString()).apply()
-        if (previous != null && previous != uri) release(previous)
+        (listOfNotNull(folder) + videos).filter { it != uri }.forEach(::release)
+        prefs.edit().clear().putString(KEY_FOLDER, uri.toString()).apply()
         return kind
     }
 
+    /** Adds to the videos picked before and drops a previously selected folder. */
     fun addVideos(uris: List<Uri>, offeredFlags: Int): AccessKind {
         val kinds = uris.map { take(it, offeredFlags) }
         val merged = LinkedHashSet(videos.map(Uri::toString)).apply { addAll(uris.map(Uri::toString)) }
-        prefs.edit().putString(KEY_VIDEOS, merged.joinToString("\n")).apply()
+        folder?.let(::release)
+        prefs.edit().clear().putString(KEY_VIDEOS, merged.joinToString("\n")).apply()
         return if (kinds.all { it == AccessKind.PERSISTENT }) AccessKind.PERSISTENT else AccessKind.SESSION_ONLY
     }
 
     fun isPersisted(uri: Uri): Boolean =
         resolver.persistedUriPermissions.any { it.isReadPermission && it.uri == uri }
 
-    /** Releases every grant and forgets every selection. */
+    fun accessTo(uri: Uri): AccessKind = when {
+        isPersisted(uri) -> AccessKind.PERSISTENT
+        app.checkUriPermission(uri, Process.myPid(), Process.myUid(), Intent.FLAG_GRANT_READ_URI_PERMISSION) ==
+            PackageManager.PERMISSION_GRANTED -> AccessKind.SESSION_ONLY
+        else -> AccessKind.LOST
+    }
+
+    /** Releases every grant and forgets every selection. The device identity stays. */
     fun forget() {
         resolver.persistedUriPermissions.forEach { release(it.uri) }
         prefs.edit().clear().apply()
     }
+
+    /** Random, so it says nothing about the phone, and stable, so renderers recognise the server. */
+    val deviceUuid: String
+        get() = identity.getString(KEY_UUID, null)
+            ?: UUID.randomUUID().toString().also { identity.edit().putString(KEY_UUID, it).apply() }
+
+    val objectIdSecret: ByteArray
+        get() {
+            identity.getString(KEY_SECRET, null)?.let { return Base64.getDecoder().decode(it) }
+            val secret = ByteArray(32).also(SecureRandom()::nextBytes)
+            identity.edit().putString(KEY_SECRET, Base64.getEncoder().encodeToString(secret)).apply()
+            return secret
+        }
 
     private fun take(uri: Uri, offeredFlags: Int): AccessKind {
         val offered = offeredFlags and Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -49,7 +108,7 @@ class AccessStore(context: Context) {
             return AccessKind.SESSION_ONLY
         }
         return try {
-            resolver.takePersistableUriPermission(uri, offered)
+            resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (isPersisted(uri)) AccessKind.PERSISTENT else AccessKind.SESSION_ONLY
         } catch (_: SecurityException) {
             AccessKind.SESSION_ONLY
@@ -67,5 +126,9 @@ class AccessStore(context: Context) {
     private companion object {
         const val KEY_FOLDER = "folder"
         const val KEY_VIDEOS = "videos"
+        const val KEY_WHOLE_FOLDER = "wholeFolder"
+        const val KEY_FOLDER_VIDEO = "folderVideo"
+        const val KEY_UUID = "uuid"
+        const val KEY_SECRET = "secret"
     }
 }

@@ -1,15 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Filmes na TV</string>
+
     <string name="choose_folder">Escolher pasta</string>
     <string name="choose_video">Escolher vídeos</string>
+    <string name="choose_folder_video">Escolher um filme da pasta</string>
+    <string name="whole_folder">Mostrar a pasta inteira na rede</string>
+    <string name="start">Iniciar</string>
+    <string name="stop">Parar</string>
     <string name="forget">Esquecer acesso</string>
-    <string name="folder_none">Pasta: nenhuma</string>
-    <string name="folder_status">Pasta: %1$s · acesso %2$s</string>
-    <string name="videos_none">Vídeos: nenhum</string>
+    <string name="back">Voltar</string>
+    <string name="cancel">Cancelar</string>
+
+    <string name="source_none">Origem: nenhuma. Escolha uma pasta ou alguns vídeos.</string>
+    <string name="source_folder">Origem: pasta “%1$s” (acesso %2$s)</string>
+    <plurals name="source_videos">
+        <item quantity="one">Origem: %1$d vídeo escolhido (acesso %2$s)</item>
+        <item quantity="other">Origem: %1$d vídeos escolhidos (acesso %2$s)</item>
+    </plurals>
     <string name="access_persistent">permanente</string>
-    <string name="access_session">só nesta sessão</string>
+    <string name="access_session">só nesta sessão, escolha de novo depois</string>
     <string name="access_lost">perdido, escolha de novo</string>
+
+    <string name="visible_nothing">Na TV: nada selecionado ainda.</string>
+    <string name="visible_folder">Na TV: todos os vídeos desta pasta e das subpastas.</string>
+    <string name="visible_items">Na TV:\n%1$s</string>
+    <string name="loading">Carregando…</string>
+
+    <string name="status_off">Compartilhamento desligado.</string>
+    <string name="status_starting">Iniciando…</string>
+    <string name="status_on">Compartilhando como “%1$s”. Na TV, abra a lista de entradas ou o app de mídia e escolha esse nome.</string>
+    <string name="status_metered">Atenção: esta rede Wi-Fi é limitada e o filme vai consumir dados.</string>
+    <string name="privacy_note">Qualquer aparelho nesta rede Wi-Fi pode ver o que estiver compartilhado, e a transmissão não é criptografada. Use só em redes de confiança.</string>
+
+    <string name="error_nothing_selected">Escolha o que mostrar na TV antes de iniciar.</string>
+    <string name="error_no_wifi">Conecte o telefone ao mesmo Wi-Fi da TV e toque em Iniciar.</string>
+    <string name="error_network_changed">A rede mudou e o compartilhamento parou. Toque em Iniciar para usar a rede atual.</string>
+    <string name="error_access_lost">O acesso à origem foi perdido. Escolha a pasta ou o vídeo de novo.</string>
+    <string name="error_downloads_first">Este app de nuvem baixa o filme inteiro antes de liberar a leitura, então ele não pode ser transmitido direto. Escolha um vídeo guardado no telefone.</string>
+    <string name="error_not_seekable">Este vídeo não permite avançar nem voltar, então não pode ser compartilhado.</string>
+    <string name="error_source">Não foi possível ler a origem. Confira a conexão e tente de novo.</string>
+    <string name="error_server">Não foi possível abrir o servidor nesta rede. Tente de novo.</string>
+
     <string name="picker_missing">Nenhum seletor de arquivos disponível neste aparelho.</string>
-    <string name="selection_cancelled">Nada foi selecionado.</string>
+    <string name="folder_empty">Nenhum vídeo aqui.</string>
+
+    <string name="channel_name">Compartilhamento com a TV</string>
+    <string name="notification_title">Compartilhando com a TV</string>
+    <string name="notification_text">Toque em Parar quando terminar.</string>
 </resources>

@@ -14,7 +14,10 @@ import java.util.concurrent.RejectedExecutionException
  * Callbacks are only accepted when they point back at the subscriber, so this phone cannot be used
  * to send requests to third parties.
  */
-class Eventing(private val currentState: (service: String) -> List<Pair<String, String>>) {
+class Eventing(
+    private val lan: Lan,
+    private val currentState: (service: String) -> List<Pair<String, String>>,
+) {
     private class Subscription(val service: String, val callback: URI, @Volatile var expiresAt: Long) {
         var sequence = 0L
     }
@@ -99,6 +102,7 @@ class Eventing(private val currentState: (service: String) -> List<Pair<String, 
             "SEQ: ${subscription.sequence}\r\nCONNECTION: close\r\n\r\n"
         try {
             Socket().use { socket ->
+                lan.binder.bind(socket)
                 socket.connect(InetSocketAddress(uri.host, uri.port), 2000)
                 socket.soTimeout = 2000
                 socket.getOutputStream().apply {
