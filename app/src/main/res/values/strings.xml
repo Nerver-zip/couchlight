@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Filmes na TV</string>
+    <string name="choose_folder">Escolher pasta</string>
+    <string name="choose_video">Escolher vídeos</string>
+    <string name="forget">Esquecer acesso</string>
+    <string name="folder_none">Pasta: nenhuma</string>
+    <string name="folder_status">Pasta: %1$s · acesso %2$s</string>
+    <string name="videos_none">Vídeos: nenhum</string>
+    <string name="access_persistent">permanente</string>
+    <string name="access_session">só nesta sessão</string>
+    <string name="access_lost">perdido, escolha de novo</string>
+    <string name="picker_missing">Nenhum seletor de arquivos disponível neste aparelho.</string>
+    <string name="selection_cancelled">Nada foi selecionado.</string>
+</resources>
