@@ -22,15 +22,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
@@ -58,7 +61,14 @@ class SettingsActions(
 private val IdleChoices = listOf(30 to R.string.idle_30, 60 to R.string.idle_60, 180 to R.string.idle_180, 0 to R.string.idle_never)
 
 @Composable
-fun SettingsScreen(name: String, idleMinutes: Int, accounts: List<AccountRow>, version: String, actions: SettingsActions) {
+fun SettingsScreen(
+    name: String,
+    defaultName: String,
+    idleMinutes: Int,
+    accounts: List<AccountRow>,
+    version: String,
+    actions: SettingsActions,
+) {
     var licences by rememberSaveable { mutableStateOf(false) }
     Scaffold(
         topBar = {
@@ -74,7 +84,7 @@ fun SettingsScreen(name: String, idleMinutes: Int, accounts: List<AccountRow>, v
             Modifier.padding(inner).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).widthIn(max = 640.dp),
             verticalArrangement = Arrangement.spacedBy(32.dp),
         ) {
-            NameField(name, actions.name)
+            NameField(name, defaultName, actions.name)
             Section(R.string.settings_idle) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IdleChoices.forEach { (minutes, label) ->
@@ -115,7 +125,7 @@ fun SettingsScreen(name: String, idleMinutes: Int, accounts: List<AccountRow>, v
 }
 
 @Composable
-private fun NameField(name: String, save: (String) -> Unit) {
+private fun NameField(name: String, defaultName: String, save: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(name) }
     val focus = LocalFocusManager.current
     OutlinedTextField(
@@ -126,6 +136,7 @@ private fun NameField(name: String, save: (String) -> Unit) {
         },
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         label = { Text(stringResource(R.string.settings_name)) },
+        placeholder = { Text(defaultName) },
         supportingText = { Text(stringResource(R.string.settings_name_detail)) },
         singleLine = true,
         shape = MaterialTheme.shapes.medium,
@@ -145,8 +156,8 @@ private fun Quiet(text: Int) =
     Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
 @Composable
-private fun PlainRow(title: Int, detail: Int?, shape: androidx.compose.ui.graphics.Shape, onClick: () -> Unit) =
-    androidx.compose.material3.Surface(onClick, shape = shape, color = MaterialTheme.colorScheme.surfaceContainer) {
+private fun PlainRow(title: Int, detail: Int?, shape: Shape, onClick: () -> Unit) =
+    Surface(onClick, shape = shape, color = MaterialTheme.colorScheme.surfaceContainer) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
             if (detail != null) Quiet(detail)
@@ -156,7 +167,7 @@ private fun PlainRow(title: Int, detail: Int?, shape: androidx.compose.ui.graphi
 @Composable
 private fun Licences(onDismiss: () -> Unit) {
     val resources = LocalResources.current
-    val text = androidx.compose.runtime.remember { resources.openRawResource(R.raw.licences).bufferedReader().use { it.readText() } }
+    val text = remember { resources.openRawResource(R.raw.licences).bufferedReader().use { it.readText() } }
     AlertDialog(
         onDismiss,
         confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.back)) } },

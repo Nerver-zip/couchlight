@@ -1,12 +1,15 @@
 # Movies on TV (cloud-tv-bridge)
 
-An Android app that shares videos you pick on the phone with an LG TV's own media browser, over the
-local Wi-Fi. No TV app, no external server, no transcoding, no root.
+An Android app that shows movies from a folder on the phone, or from an online drive, in an LG TV's
+own media browser over the home Wi-Fi. No TV app, no external server, no transcoding, no root.
 
-**Current state:** the media server works and is verified over a real LAN. Google Drive's document
-provider lets the app list a folder but downloads each whole movie before it can be read, so Drive
-movies need the Drive API route, which needs a one-time developer registration (see below).
-Evidence, measurements and open points are in [docs/FEASIBILITY.md](docs/FEASIBILITY.md).
+Choose a place once, tap **Share with TV**, and pick the movie with the TV remote. Movies stream as
+they are watched and are not stored on the way.
+
+**Current state:** sharing from the phone works on a real LG TV. Google Drive is built and tested
+against a simulated Drive, and needs a one-time registration by the developer before it can log in
+(see [Google Drive](#google-drive)). Evidence, measurements and open points are in
+[docs/FEASIBILITY.md](docs/FEASIBILITY.md).
 
 ## Build
 
@@ -32,12 +35,18 @@ Play Protect may ask to send the app to Google for a check. Either answer allows
 
 On the phone, open **Movies on TV** and then:
 
-1. Tap **Choose folder** and pick a folder, then pick one movie. Or tick **Show the whole folder on the
-   network** to publish everything under it. **Choose videos** picks single files instead.
-2. Tap **Start**. A notification with **Stop** stays visible while sharing is on.
+1. Choose where the movies are: Google Drive, a folder on the phone, or single videos. More places can
+   be added later, also while sharing. With several places, the TV shows one folder for each.
+2. Tap **Share with TV**. The drawn television tells what happens: a thin line is off, a full test
+   card is shared, moving bars are a movie playing. A notification shows the same and can stop it.
 
-Sharing stops when you tap Stop, when the Wi-Fi changes and when access to the source ends. It never
-starts by itself. Anyone on the same Wi-Fi can see what is shared, and HTTP is not encrypted.
+Sharing ends when you tap Stop, when the Wi-Fi changes, when no place is left to read, and after an
+hour in which nobody watched. That time can be changed or turned off in the settings, next to the
+name the TV shows. Sharing never starts by itself. Anyone on the same Wi-Fi can open what is shared,
+and the connection is not encrypted.
+
+To judge how the app feels, build it with `-Psmooth`. Android interprets debuggable apps, which makes
+animations stutter. Device tests and `scripts/probe.py` need the normal debug build.
 
 ### Languages
 
@@ -51,7 +60,7 @@ To add one, translate `app/src/main/res/values/strings.xml` into `values-<langua
 Phone and TV must be on the same Wi-Fi or router, without guest or AP isolation.
 
 1. Press the input or source button, or open the **Media Player** / **Photo & Video** app.
-2. Choose **Movies on TV (phone model)**.
+2. Choose the name the phone shows, such as **Redmi Note 8 movies**.
 3. Open the movie. Pause, then skip forwards and backwards with the remote.
 
 If the server is missing, wait 10 s and reopen the list, then check that both devices use the same
@@ -64,9 +73,11 @@ Start sharing, turn the phone's screen off, then on the TV: open the server, pla
 for 30 s, resume, jump to about 80 %, return to 20 %, and let it play for 10 minutes. Then tap Stop
 and check that the server disappears from the list.
 
-## Google Drive through the official API
+## Google Drive
 
-This needs a Google Cloud project that belongs to the developer. App users never see it.
+Drive's entry in Android's file picker downloads each whole movie before the first byte can be read, so
+the app refuses it and uses Drive's official API instead. That needs a Google Cloud project that
+belongs to the developer. App users never see it.
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create or choose a project and
    enable the **Google Drive API**.
@@ -79,13 +90,25 @@ This needs a Google Cloud project that belongs to the developer. App users never
    scripts/gradle.sh :app:signingReport
    ```
 
-4. Install the build signed with that certificate and tap **Connect to Google Drive**. No client id
+4. Install the build signed with that certificate and choose **Google Drive**. No client id
    or secret goes into the code: Google matches the package name and the certificate.
 
 The app asks for `drive.readonly`. The narrower `drive.file` is documented only for files opened or
 shared through a picker, not for videos that already are in a chosen folder. `drive.readonly` is a
 restricted scope, so distributing the app publicly requires Google's verification. In Testing, up to
 100 listed users can use it and consent expires after seven days.
+
+## Adding another provider
+
+Dropbox, OneDrive and similar services fit in without changes to the server, the service or the
+screens:
+
+1. Implement `CloudApi` in `core`: list a folder, describe a file, and say which request reads its
+   content. `CloudHttp` adds tokens, retries, limits and range checks. `SecondProviderTest` contains a
+   small example of a service that works differently from Drive.
+2. Implement `CloudProvider` in `app`: its login, its account and the places where choosing a folder
+   starts.
+3. Add it to the list in `Providers`.
 
 ## Checks
 
@@ -108,15 +131,19 @@ cancels.
 
 ## Layout
 
-- `core`: plain JVM code. Sources, ranges, block cache, HTTP, UPnP and the Drive API adapter.
-- `app`: Android code. Document access, Wi-Fi binding, foreground service and the screen.
-- `app/src/debug`: the probe and a deterministic document provider. Not in release builds.
+- `core`: plain JVM code. Sources, ranges, block cache, HTTP, UPnP and the online drive adapters.
+- `app`: Android code. Providers, saved places, Wi-Fi binding and the foreground service. The screens
+  are in `ui`.
+- `app/src/debug`: a deterministic document provider and a request trace without names. Not in release
+  builds.
 
 ## Dependencies
 
 | Library | Licence | Use |
 | --- | --- | --- |
-| Kotlin, kotlinx.serialization | Apache 2.0 | language and JSON |
+| Kotlin, kotlinx.coroutines, kotlinx.serialization | Apache 2.0 | language, state and JSON |
+| Jetpack Compose, Activity, Lifecycle | Apache 2.0 | interface |
+| Archivo | SIL Open Font License 1.1 | typeface |
 | Google Play services Auth | Android Software Development Kit License | Drive consent only |
 | JUnit 4, AndroidX Test | EPL 1.0, Apache 2.0 | tests only |
 

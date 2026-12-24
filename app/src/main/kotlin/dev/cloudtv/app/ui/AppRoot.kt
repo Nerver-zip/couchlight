@@ -110,10 +110,10 @@ fun AppRoot(
                 )
                 Place.SETTINGS -> BackScreen({ settings = false }) {
                     val idle by app.settings.idleMinutes.collectAsStateWithLifecycle()
-                    // Read again after a disconnection, which also changes the sources.
-                    val accounts = remember(sources) { app.providers.clouds.map { AccountRow(it.id, it.name, it.icon, it.account) } }
+                    val addresses by app.settings.accounts.collectAsStateWithLifecycle()
+                    val accounts = app.providers.clouds.map { AccountRow(it.id, it.name, it.icon, addresses[it.id]) }
                     SettingsScreen(
-                        app.settings.tvName, idle, accounts, version,
+                        app.settings.tvName, app.settings.defaultName, idle, accounts, version,
                         SettingsActions(
                             back = { settings = false }, name = app.settings::setTvName, idle = app.settings::setIdleMinutes,
                             disconnect = { id -> app.providers.clouds.firstOrNull { it.id == id }?.let(model::disconnect) },

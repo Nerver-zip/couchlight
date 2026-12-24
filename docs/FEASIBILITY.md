@@ -80,8 +80,8 @@ Facts checked in Google's documentation on 2026-12-24:
 
 | Check | Environment | Result | Verdict |
 | --- | --- | --- | --- |
-| Core tests | JVM | 62 tests. Injected faults in offsets, reaping, release and shutdown were caught | PASS |
-| Device tests | phone | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing | PASS |
+| Core tests | JVM | 72 tests, including a second provider that works differently from Drive. Injected faults in offsets, reaping, release and shutdown were caught | PASS |
+| Device tests | phone | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface | PASS, 18 tests |
 | Discovery, descriptions, browsing, HEAD, ranges, 416, overlap, disconnects | second machine on the LAN | 37 of 37 on the fixture, 36 of 36 on a real MP4 | PASS |
 | Independent player | `ffmpeg` on the second machine | frames at 0, 20, 50 and 80 % equal those of the original file | PASS |
 | Stop during playback | LAN | stream cut, old URL dead, server undiscoverable, no service or multicast lock left | PASS |
@@ -98,18 +98,39 @@ moved again 24 s later. The timing points to the network change, but the cause i
 service kept running and its address did not change. The app holds no Wi-Fi or wake lock. How a TV
 reacts to such a stall is not known.
 
+## The app around the server
+
+Checked on the phone through its interface, with a second machine playing a movie over the LAN.
+
+| Check | Result | Verdict |
+| --- | --- | --- |
+| Add a place, remove it, undo, remove it again while a movie plays | the TV's list changed each time, 0 stalls | PASS |
+| A place without permission next to a working one | the row says so, the other keeps playing. Choosing it again replaces the broken entry without a stall | PASS after fix: the running share was not told about a renewed permission |
+| Access cleared in Android settings while sharing two places | the server ends within about a second and the screen says why | PASS after fix: stopping within 100 ms of an event crashed the app |
+| Nobody watching | sharing ended by itself after 64 s with the limit set to one minute | PASS |
+| Stop | server not discoverable, notification gone | PASS |
+| Permission of a removed place | given back once Undo has expired | PASS |
+| Light and dark theme, 130 % text, Portuguese | screenshots reviewed | PASS |
+| Smoothness when sharing starts, build with `-Psmooth` | 2 % late frames, 99th percentile 27-38 ms | PASS |
+| Smoothness of the normal debug build | 11-15 % late frames, 99th percentile 250-300 ms. Android interprets debuggable apps | expected |
+
 ## LG TV
 
-The owner operated the TV. The server trace shows what it requested, with the phone's screen off. The
-TV made seven video requests within 23 s and none in the hour after that.
+The owner operated the TV and reported that everything looked fine. The server trace shows what the TV
+requested. The TV ran on an earlier build of the same server, with one shared folder.
 
 | Check | Evidence | Verdict |
 | --- | --- | --- |
-| Server found, described, subscribed and browsed | trace. The TV also renewed its subscriptions twice | PASS |
-| TV requests the video and receives data | trace: both test files, 0.6 to 4.7 s and 2.0 to 13.5 MiB per request, each closed by the TV | PASS |
-| Local MP4 (H.264, AAC) plays | the owner reported correct playback, but before the first video request in this trace. The later requests are too short to show sustained playback | INCONCLUSIVE: repeat while tracing |
-| Jumps to other positions | trace: ranges from about 37 %, 52 % and 74 % of the long file, first byte within 12 ms. They may be jumps with the remote or previews made by the TV | INCONCLUSIVE |
-| Pause for 30 s and resume | - | INCONCLUSIVE: not yet confirmed |
-| 10 minutes without interruption | - | INCONCLUSIVE: not yet done |
-| Server disappears after Stop | - | INCONCLUSIVE: not yet done |
+| Server found, described, subscribed and browsed | trace. The TV also renewed its subscriptions | PASS |
+| Local MP4 (H.264, AAC) plays from the start | one stream of 678.8 s and 300.9 MiB at a steady 3.8 Mb/s, which is the bitrate of the file. It includes about 50 s without data, which matches a pause | PASS |
+| Uninterrupted playback for 10 minutes | about 10 min 20 s of that stream before the pause | PASS |
+| Jumps to other positions | new requests at about 10:06 and 12:08 of the movie, first byte within 12 ms. The stream from 10:06 ran to the end of the file in 294 s | PASS |
+| Pause and resume | the pause above, then playback went on with a new request | PASS |
+| Phone changes access point during playback | at least four changes between 2.4 and 5 GHz while the TV kept receiving data | PASS |
+| All of this with the phone's screen off | the screen came on about 2.5 minutes into the long stream, because of a developer setting that keeps it on while charging | INCONCLUSIVE |
+| Found by the TV with the new interface | trace and screen: "Connected to your TV" within seconds, several times | PASS |
+| Server disappears from the TV after Stop | shown only from a second machine | INCONCLUSIVE: needs one look at the TV |
 | Movie from Google Drive | - | BLOCKED: needs the OAuth client |
+
+Once, playback stopped for a few seconds after a jump. At that moment a simulated second player was
+using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again without it.
