@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -111,42 +113,49 @@ fun HomeScreen(
     // Nothing is ready when every place has a problem, whatever ended the last share.
     val stuck = sources.takeIf { rows -> rows.all { it.problem != null } }?.firstOrNull()?.problem
     val shown = if (share == ShareState.Off() && stuck != null) ShareState.Off(stuck) else share
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.app_name), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.titleMedium) },
-                actions = {
-                    IconButton(actions.settings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings)) }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
+    BoxWithConstraints {
+        val wide = maxWidth >= 600.dp
+        val button = @Composable { modifier: Modifier ->
             AnimatedVisibility(
                 sources.isNotEmpty() || share !is ShareState.Off,
                 enter = expandVertically(tween(300)) + fadeIn(tween(300)),
                 exit = shrinkVertically(tween(200)) + fadeOut(tween(120)),
-            ) { ShareButton(share, actions) }
-        },
-    ) { inner ->
-        BoxWithConstraints(Modifier.padding(inner).fillMaxSize()) {
-            if (maxWidth >= 600.dp) {
-                Row(Modifier.fillMaxSize().padding(horizontal = 32.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
-                    Column(
-                        Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
-                        verticalArrangement = Arrangement.Center,
-                    ) { Television(shown, sources.isEmpty()) }
-                    LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(vertical = 16.dp)) {
-                        places(share, sources, clouds, actions)
+            ) { ShareButton(share, actions, modifier) }
+        }
+        Scaffold(
+            topBar = { HomeBar(actions.settings) },
+            snackbarHost = { SnackbarHost(snackbar) },
+            bottomBar = { if (!wide) button(Modifier.navigationBarsPadding().padding(horizontal = 20.dp)) },
+            contentWindowInsets = WindowInsets.safeDrawing,
+        ) { inner ->
+            if (wide) {
+                Row(Modifier.padding(inner).padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                    Column(Modifier.weight(1f).fillMaxHeight().padding(bottom = 16.dp), Arrangement.Center, Alignment.CenterHorizontally) {
+                        // In a short window the words come first and the television takes what is left.
+                        TestCardTv(modeOf(shown, sources.isEmpty()), Modifier.weight(1f, fill = false).widthIn(max = 460.dp))
+                        Spacer(Modifier.height(20.dp))
+                        Status(shown, sources.isEmpty(), Modifier.verticalScroll(rememberScrollState()))
+                    }
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
+                            places(share, sources, clouds, actions)
+                        }
+                        button(Modifier)
                     }
                 }
             } else {
                 LazyColumn(
-                    Modifier.fillMaxSize(),
+                    Modifier.padding(inner).fillMaxSize(),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
                 ) {
-                    item(key = "tv") { Television(shown, sources.isEmpty()) }
-                    item(key = "gap") { Spacer(Modifier.height(28.dp)) }
+                    item(key = "tv") {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            TestCardTv(modeOf(shown, sources.isEmpty()), Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(horizontal = 12.dp))
+                            Spacer(Modifier.height(24.dp))
+                            Status(shown, sources.isEmpty())
+                            Spacer(Modifier.height(28.dp))
+                        }
+                    }
                     places(share, sources, clouds, actions)
                 }
             }
@@ -155,31 +164,36 @@ fun HomeScreen(
 }
 
 @Composable
-private fun Television(share: ShareState, empty: Boolean) {
+private fun HomeBar(settings: () -> Unit) = TopAppBar(
+    title = { Text(stringResource(R.string.app_name), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.titleMedium) },
+    actions = {
+        IconButton(settings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings)) }
+    },
+)
+
+/** What is going on, in words. */
+@Composable
+private fun Status(share: ShareState, empty: Boolean, modifier: Modifier = Modifier) {
     // Starting usually takes a moment only. Its words would flash by, so they wait.
     var told by remember { mutableStateOf(share) }
     LaunchedEffect(share) {
         if (share is ShareState.Starting) delay(400)
         told = share
     }
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        TestCardTv(modeOf(share, empty), Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(horizontal = 12.dp))
-        Spacer(Modifier.height(24.dp))
-        AnimatedContent(
-            words(told, empty),
-            Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
-            transitionSpec = {
-                (fadeIn(tween(260, 90)) + slideInVertically(tween(420, 60, Arrive)) { it / 5 }) togetherWith fadeOut(tween(90))
-            },
-            label = "status",
-        ) { (title, body) ->
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    title, Modifier.semantics { heading() }.testTag("headline"),
-                    style = MaterialTheme.typography.headlineMedium, maxLines = 3, overflow = TextOverflow.Ellipsis,
-                )
-                Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    AnimatedContent(
+        words(told, empty),
+        modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+        transitionSpec = {
+            (fadeIn(tween(260, 90)) + slideInVertically(tween(420, 60, Arrive)) { it / 5 }) togetherWith fadeOut(tween(90))
+        },
+        label = "status",
+    ) { (title, body) ->
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                title, Modifier.semantics { heading() }.testTag("headline"),
+                style = MaterialTheme.typography.headlineMedium, maxLines = 3, overflow = TextOverflow.Ellipsis,
+            )
+            Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -283,14 +297,14 @@ private fun contents(contents: Contents?): String {
 }
 
 @Composable
-private fun ShareButton(share: ShareState, actions: HomeActions) {
+private fun ShareButton(share: ShareState, actions: HomeActions, modifier: Modifier) {
     val haptics = LocalHapticFeedback.current
     val off = share is ShareState.Off
     val colors = MaterialTheme.colorScheme
     val container by animateColorAsState(if (off) colors.primary else colors.surfaceContainerHighest, tween(300), label = "button")
     val content by animateColorAsState(if (off) colors.onPrimary else colors.onSurface, tween(300), label = "label")
     Row(
-        Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 16.dp),
+        modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.Center,
     ) {
         Button(
