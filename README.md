@@ -6,10 +6,9 @@ own media browser over the home Wi-Fi. No TV app, no external server, no transco
 Choose a place once, tap **Share with TV**, and pick the movie with the TV remote. Movies stream as
 they are watched and are not stored on the way.
 
-**Current state:** sharing from the phone works on a real LG TV. Google Drive is built and tested
-against a simulated Drive, and needs a one-time registration by the developer before it can log in
-(see [Google Drive](#google-drive)). Evidence, measurements and open points are in
-[docs/FEASIBILITY.md](docs/FEASIBILITY.md).
+**Current state:** movies from the phone and from Google Drive play on a real LG TV, also with the phone
+locked. Google Drive needs a one-time registration by the developer (see [Google Drive](#google-drive)).
+Evidence, measurements and open points are in [docs/FEASIBILITY.md](docs/FEASIBILITY.md).
 
 ## Build
 
@@ -97,7 +96,7 @@ use the second way.
 
 3. In the same project, enable the
    [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com).
-4. Set `googleDrive=true` in `gradle.properties`, install the build signed with that certificate and
+4. Keep `googleDrive=true` in `gradle.properties`, install the build signed with that certificate and
    choose **Google Drive**. No client id or secret goes into the code: Google matches the package
    name and the certificate.
 
@@ -106,7 +105,9 @@ leave it in Testing, add each address under **Audience > Test users**, add the `
 under **Data Access**, and create the Android client under **Clients**. Up to 100 listed users can log
 in. Each sees a warning and has to agree again every seven days.
 
-A pair of package name and certificate can belong to only one Google project at a time.
+A pair of package name and certificate can belong to only one Google project at a time. A build signed
+with another certificate, for example from another computer, cannot log in until it is registered too.
+Set `googleDrive=false` to leave Google Drive out of such a build.
 
 The app asks for `drive.readonly`. The narrower `drive.file` is documented only for files opened or
 shared through a picker, not for videos that already are in a chosen folder. `drive.readonly` is a
