@@ -16,3 +16,6 @@ window_dump*.xml
 .idea/
 *.iml
 __pycache__/
+
+# Working brief, kept local
+/GOAL.md
