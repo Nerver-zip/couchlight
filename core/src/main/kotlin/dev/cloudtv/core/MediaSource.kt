@@ -47,6 +47,43 @@ interface OffsetReader : Closeable {
     /** Returns the number of bytes read, or -1 at or past the end. Short reads are allowed. */
     @Throws(IOException::class)
     fun readAt(position: Long, buffer: ByteArray, offset: Int, count: Int): Int
+
+    /**
+     * Opens an independent sequential stream over `[position, position + count)`. Remote sources
+     * override it with one bounded request. Closing it must stop the upstream transfer.
+     */
+    @Throws(IOException::class)
+    fun openStream(position: Long, count: Long): RangeStream = PositionalStream(this, position, count)
+}
+
+/** A sequential view of one range. Not shared between threads, except for [close]. */
+interface RangeStream : Closeable {
+    /** Returns the number of bytes read, or -1 at the end of the range. */
+    @Throws(IOException::class)
+    fun read(buffer: ByteArray, offset: Int, count: Int): Int
+}
+
+private class PositionalStream(
+    private val reader: OffsetReader,
+    private var position: Long,
+    private var remaining: Long,
+) : RangeStream {
+    @Volatile private var closed = false
+
+    override fun read(buffer: ByteArray, offset: Int, count: Int): Int {
+        if (closed) throw IOException("stream closed")
+        if (remaining <= 0) return -1
+        val read = reader.readAt(position, buffer, offset, minOf(count.toLong(), remaining).toInt())
+        if (read > 0) {
+            position += read
+            remaining -= read
+        }
+        return read
+    }
+
+    override fun close() {
+        closed = true
+    }
 }
 
 /** Blocking calls. Callers run them off the main thread. */
