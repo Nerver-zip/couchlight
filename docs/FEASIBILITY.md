@@ -20,6 +20,7 @@ git-ignored `.private/` directory.
 | Source | In tree picker | Traversal | Selection enabled | URI returned | Children readable | Grant after force-stop | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Drive, own folder under My Drive | yes | yes | yes (disabled on Drive's virtual roots and on My Drive itself) | yes | yes, 2 of 2 with MIME, exact size and modified time, 90 ms | yes, read-only and persisted | PASS for access, FAIL for playback (see bounded reads) |
+| Local folder on the phone (baseline) | yes | yes, including a nested folder with a non-ASCII name | yes | yes | yes | yes | PASS |
 | Drive, individual video via `ACTION_OPEN_DOCUMENT` | n/a | yes | yes | yes | metadata yes | yes | PASS for access, FAIL for playback |
 | Drive, folder shared by another account | "Shared with me" is listed | not tested | not tested | - | - | - | BLOCKED: no designated fixture |
 | Drive, shortcut to a shared folder | not tested | not tested | not tested | - | - | - | BLOCKED: no designated fixture |
@@ -38,11 +39,14 @@ Counters are the per-UID eBPF totals in `dumpsys netstats`, sampled about every 
 | item-0, 2.43 GB, picked document | head first | no descriptor after 30 s, cancelled | 52.6 MiB | continued after cancellation **and** after force-stopping this app | FAIL |
 
 - Not one byte could be requested: Drive downloads inside `open()`, before any offset is known.
-- `CancellationSignal` returned control to the app but did not reliably stop the transfer.
+- `CancellationSignal` returned control to the app but did not stop the transfer promptly. For item-0
+  Drive went on for about four more minutes, with this app stopped. It fetched about 617 MiB in
+  total, 26 % of the file, used about twice that in storage, and then deleted all of it.
 - The Drive APK has no reference to `openProxyFileDescriptor`, the platform API for on-demand
   descriptors, while a control string from its provider is found. This version can only return a
   staged file or a pipe.
-- The probe overshot its own 64 MiB budget because Drive ignored the cancellation.
+- The probe therefore overshot its own 64 MiB budget by a wide margin. No further cloud reads were
+  made. What `open()` returns after a complete download was not measured.
 - An earlier cold run on item-0 lost its report to a bug in the host script. It is not counted.
   Drive's private storage grew by about 174 MiB during that run.
 
@@ -53,4 +57,40 @@ expected bytes, and a pipe was reported as not seekable without consuming its pr
 
 "Remote access requires staging": SAF is kept for folder listing, access and diagnostics. The media
 server is validated with a local compatible video, and remote playback moves to the official Drive
-API with HTTP ranges. The app never starts a full download silently.
+API with HTTP ranges. The app never starts a full download silently: it recognises Drive's provider
+and refuses to open it, which was verified to cause 0 bytes of Drive traffic.
+
+## Drive API route
+
+| Item | Result | Verdict |
+| --- | --- | --- |
+| Range adapter against a hostile mock origin | exact ranges above 4 GiB, ignored or wrong ranges, gzip, redirects, 401 renewal, 403/429/5xx limits, revocation, version change, dropped connection | PASS (mock only) |
+| Google's authorization UI from the app | the official account chooser opens, and cancelling returns to the app with a message | PASS up to the consent |
+| Real file through the API | needs an Android OAuth client registered by the developer | BLOCKED |
+
+Facts checked in Google's documentation on 2026-12-24:
+
+- `drive.readonly` is a restricted scope and `drive.file` a non-sensitive one. The page does not say
+  that `drive.file` covers files that already are inside a folder chosen in a picker.
+- An External app in Testing allows up to 100 listed users, and their consent expires after 7 days.
+- Limits are 1,000,000 units per minute per project and 325,000 per user. A download costs 200 units.
+  A 1 TiB daily egress limit is documented as not yet enforced. Paid tiers start in April 2027.
+
+## Media server
+
+| Check | Environment | Result | Verdict |
+| --- | --- | --- | --- |
+| Core tests | JVM | 62 tests. Injected faults in offsets, reaping, release and shutdown were caught | PASS |
+| Device tests | phone | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing | PASS |
+| Discovery, descriptions, browsing, HEAD, ranges, 416, overlap, disconnects | second machine on the LAN | 37 of 37 on the fixture, 36 of 36 on a real MP4 | PASS |
+| Independent player | `ffmpeg` on the second machine | frames at 0, 20, 50 and 80 % equal those of the original file | PASS |
+| Stop during playback | LAN | stream cut, old URL dead, server undiscoverable, no service or multicast lock left | PASS |
+| Clean restart | LAN | new URLs work, old ones stay dead | PASS |
+| Grant revoked in Android settings while streaming | LAN | first run FAILED: the open stream continued. After the fix it ends within about 3 s and sharing stops | PASS after fix |
+| Seek latency | LAN | median 26-58 ms, worst 309 ms | PASS |
+| Throughput | LAN | 16-20 Mb/s, far above the 2.7-3.2 Mb/s of a 2.4-2.9 GB two-hour movie | PASS |
+@@PLAY@@
+
+## LG TV
+
+@@LG@@
