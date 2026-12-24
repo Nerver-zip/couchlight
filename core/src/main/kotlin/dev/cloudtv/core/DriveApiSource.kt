@@ -34,7 +34,8 @@ class DriveApiSource(
     private val rootId: String,
     private val tokens: AccessTokens,
     private val baseUrl: String = "https://www.googleapis.com/drive/v3",
-    private val maxRetries: Int = 4,
+    /** Kept low because a running transfer retries on top of this. */
+    private val maxRetries: Int = 2,
     private val backoffMs: Long = 500,
     private val metadataTtlMs: Long = 60_000,
 ) : MediaSource {

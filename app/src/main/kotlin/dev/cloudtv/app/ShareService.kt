@@ -109,6 +109,9 @@ class ShareService : Service() {
             end(StopReason.NOT_SEEKABLE)
         } catch (_: IOException) {
             end(if (server == null) StopReason.SOURCE_FAILED else StopReason.SERVER_FAILED)
+        } catch (_: RuntimeException) {
+            // Never leave a half-started server or a crash behind a tap on Start.
+            end(StopReason.SERVER_FAILED)
         }
     }
 

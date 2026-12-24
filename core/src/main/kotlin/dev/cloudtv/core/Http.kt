@@ -23,11 +23,14 @@ interface ClientConnection {
     fun close()
 }
 
-interface HttpBody {
+/** Always closed by the server, even when the client leaves before the body is written. */
+interface HttpBody : AutoCloseable {
     val length: Long
 
     @Throws(IOException::class)
     fun writeTo(out: OutputStream, connection: ClientConnection)
+
+    override fun close() = Unit
 }
 
 class BytesBody(private val bytes: ByteArray) : HttpBody {

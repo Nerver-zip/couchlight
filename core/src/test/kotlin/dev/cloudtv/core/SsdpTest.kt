@@ -61,6 +61,34 @@ class SsdpTest {
     }
 
     @Test
+    fun `stopping before the start sends nothing`() {
+        java.net.MulticastSocket(null).use { spy ->
+            spy.reuseAddress = true
+            spy.bind(java.net.InetSocketAddress(1900))
+            spy.soTimeout = 700
+            java.util.Collections.list(java.net.NetworkInterface.getNetworkInterfaces()).filter { it.isUp && it.supportsMulticast() }.forEach {
+                try {
+                    spy.joinGroup(java.net.InetSocketAddress("239.255.255.250", 1900), it)
+                } catch (_: java.io.IOException) {
+                    // Some interfaces cannot join.
+                }
+            }
+            val unique = SsdpMessages("never-started", "http://192.0.2.7/", "test/1")
+            SsdpServer(loopback, unique).stop()
+            val packet = java.net.DatagramPacket(ByteArray(2048), 2048)
+            val end = System.nanoTime() + 700_000_000
+            while (System.nanoTime() < end) {
+                try {
+                    spy.receive(packet)
+                } catch (_: java.net.SocketTimeoutException) {
+                    break
+                }
+                assertFalse("never-started" in String(packet.data, 0, packet.length))
+            }
+        }
+    }
+
+    @Test
     fun `admits only the local subnet`() {
         val lan = Lan(InetAddress.getByName("192.168.4.20") as Inet4Address, 22, loopback.networkInterface)
         for (inside in listOf("192.168.4.1", "192.168.7.254")) assertTrue(inside, lan.contains(InetAddress.getByName(inside)))

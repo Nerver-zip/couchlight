@@ -47,6 +47,19 @@ class MediaHandler(
         var idleSince = System.nanoTime()
     }
 
+    /** One request's claim on a reader. Released exactly once, whatever happens to the pool. */
+    private inner class Lease(private val shared: SharedReader, val reader: OffsetReader) : AutoCloseable {
+        private var open = true
+
+        override fun close() = synchronized(this@MediaHandler) {
+            if (open) {
+                open = false
+                shared.users--
+                shared.idleSince = System.nanoTime()
+            }
+        }
+    }
+
     private inner class Active(val transfer: MediaTransfer, val connection: ClientConnection) {
         @Volatile var lastProgress = System.nanoTime()
         fun abort() {
@@ -74,7 +87,7 @@ class MediaHandler(
         val features = request.header("getcontentfeatures.dlna.org")
         if (features != null && features != "1") return HttpResponse(400)
 
-        val reader = try {
+        val lease = try {
             acquireCurrent(media)
         } catch (_: AccessLostException) {
             onAccessLost()
@@ -84,6 +97,7 @@ class MediaHandler(
         } catch (_: IOException) {
             return HttpResponse(502)
         }
+        val reader = lease.reader
         var handedOver = false
         try {
             val etag = etagOf(media, reader)
@@ -102,10 +116,10 @@ class MediaHandler(
                 RangeResult.Unsatisfiable -> {
                     return HttpResponse(416, headers + ("Content-Range" to "bytes */${reader.length}"))
                 }
-                RangeResult.Full -> RangeBody(media, reader, request.method, 200, 0, reader.length - 1)
+                RangeResult.Full -> RangeBody(media, lease, request.method, 200, 0, reader.length - 1)
                 is RangeResult.Partial -> {
                     headers += "Content-Range" to "bytes ${range.first}-${range.last}/${reader.length}"
-                    RangeBody(media, reader, request.method, 206, range.first, range.last)
+                    RangeBody(media, lease, request.method, 206, range.first, range.last)
                 }
             }
             if (request.method == "HEAD") {
@@ -115,7 +129,7 @@ class MediaHandler(
             }
             return HttpResponse(body.status, headers, body)
         } finally {
-            if (!handedOver) release(media)
+            if (!handedOver) lease.close()
         }
     }
 
@@ -137,13 +151,16 @@ class MediaHandler(
 
     private inner class RangeBody(
         private val media: PublishedMedia,
-        private val reader: OffsetReader,
+        private val lease: Lease,
         private val method: String,
         val status: Int,
         private val first: Long,
         private val last: Long,
     ) : HttpBody {
         override val length = last - first + 1
+        private val reader get() = lease.reader
+
+        override fun close() = lease.close()
 
         override fun writeTo(out: OutputStream, connection: ClientConnection) {
             val start = System.nanoTime()
@@ -173,7 +190,6 @@ class MediaHandler(
                 throw e
             } finally {
                 synchronized(this@MediaHandler) { active -= entry }
-                release(media)
                 val end = System.nanoTime()
                 onTransfer(
                     TransferEvent(
@@ -197,21 +213,21 @@ class MediaHandler(
     }
 
     /** Checks before any header is sent, because afterwards an error can only break the connection. */
-    private fun acquireCurrent(media: PublishedMedia): OffsetReader {
-        val reader = acquire(media)
+    private fun acquireCurrent(media: PublishedMedia): Lease {
+        val lease = acquire(media)
         try {
-            reader.ensureCurrent()
-            return reader
+            lease.reader.ensureCurrent()
+            return lease
         } catch (e: IOException) {
-            release(media)
-            if (e is AccessLostException || e is ContentChangedException) discard(media, reader)
+            lease.close()
+            if (e is AccessLostException || e is ContentChangedException) discard(media, lease.reader)
             if (e !is ContentChangedException) throw e
         }
         // The document was replaced. A new request may have the new version.
         return acquire(media)
     }
 
-    private fun acquire(media: PublishedMedia): OffsetReader {
+    private fun acquire(media: PublishedMedia): Lease {
         val shared = synchronized(this) {
             if (stopped) throw IOException("server stopped")
             readers.getOrPut(keyOf(media), ::SharedReader).also { it.users++ }
@@ -223,18 +239,11 @@ class MediaHandler(
                 reader.close()
                 throw IOException("server stopped")
             }
-            return reader
+            return Lease(shared, reader)
         } catch (e: Exception) {
-            release(media)
+            synchronized(this) { shared.users-- }
             throw e
         }
-    }
-
-    @Synchronized
-    private fun release(media: PublishedMedia) {
-        val shared = readers[keyOf(media)] ?: return
-        shared.users--
-        shared.idleSince = System.nanoTime()
     }
 
     /** Drops a reader whose document changed or whose grant ended, so the next request reopens it. */
@@ -247,7 +256,7 @@ class MediaHandler(
 
     private fun keyOf(media: PublishedMedia) = media.sourceId + '\n' + media.documentId
 
-    private fun reap() {
+    private fun reap() = try {
         val now = System.nanoTime()
         val quiet = synchronized(this) {
             val idle = readers.entries.iterator()
@@ -262,6 +271,8 @@ class MediaHandler(
         }
         // A paused renderer keeps its connection open and is left alone.
         quiet.filter { it.connection.isGone() }.forEach(Active::abort)
+    } catch (_: RuntimeException) {
+        // A scheduled task that throws never runs again. The next round retries.
     }
 
     private fun etagOf(media: PublishedMedia, reader: OffsetReader): String {

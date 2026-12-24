@@ -118,7 +118,7 @@ class HttpServer(
         } catch (_: Exception) {
             HttpResponse(500)
         }
-        return write(socket, input, response, parsed.request.method != "HEAD", parsed.keepAlive)
+        return response.body.use { write(socket, input, response, parsed.request.method != "HEAD", parsed.keepAlive) }
     }
 
     private fun write(
