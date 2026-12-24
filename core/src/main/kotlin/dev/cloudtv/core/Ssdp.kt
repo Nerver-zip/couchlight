@@ -77,6 +77,7 @@ class SsdpServer(
             listener.bind(InetSocketAddress(1900))
             listener.joinGroup(group, lan.networkInterface)
             // Bound to the LAN address, so nothing leaves through another interface.
+            lan.binder.bind(sender)
             sender.bind(InetSocketAddress(lan.address, 0))
         } catch (e: IOException) {
             listener.close()
