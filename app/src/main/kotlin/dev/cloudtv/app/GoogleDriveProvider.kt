@@ -7,38 +7,51 @@ import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
 import com.google.android.gms.auth.api.identity.ClearTokenRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.auth.api.identity.RevokeAccessRequest
 import com.google.android.gms.common.api.Scope
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import dev.cloudtv.core.AccessLostException
 import dev.cloudtv.core.AccessTokens
-import dev.cloudtv.core.DriveApiSource
+import dev.cloudtv.core.GoogleDriveApi
 import java.io.IOException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 /**
- * Google's own authorization UI and token store. The app holds tokens in memory only.
+ * Google Drive with Google's own login and token store. The app holds tokens in memory only.
  *
  * Google recognises the app by package name and signing certificate, so there is no client id or
- * secret here. Until the developer registers them, every request fails and the rest of the app
- * keeps working.
+ * secret here. Until the developer registers them, connecting fails and the rest keeps working.
  */
-class DriveAuth(context: Context) : AccessTokens {
-    private val access = AccessStore(context)
-    private val client = Identity.getAuthorizationClient(context.applicationContext)
+class GoogleDriveProvider(private val settings: AppSettings, context: Context) : CloudProvider(), AccessTokens {
+    private val client = Identity.getAuthorizationClient(context)
 
-    /** Blocking. Returns the consent screen to show, or null when access is already granted. */
-    @Throws(IOException::class)
-    fun request(): PendingIntent? {
+    override val id = "google-drive"
+    override val name = R.string.provider_google_drive
+    override val icon = R.drawable.ic_cloud
+    override val explanation = R.string.google_drive_explanation
+    override val places = listOf(
+        CloudPlace(GoogleDriveApi.MY_DRIVE, R.string.my_drive),
+        CloudPlace(GoogleDriveApi.SHARED_WITH_ME, R.string.shared_with_me),
+    )
+    override val api = GoogleDriveApi(this)
+    override val account: String? get() = settings.account(id)
+
+    override fun connect(): PendingIntent? {
         val result = authorize()
         if (result.hasResolution()) return result.pendingIntent
-        if (access.driveAccount == null) access.driveAccount = source(DriveApiSource.MY_DRIVE).accountEmail()
+        if (account == null) settings.setAccount(id, api.account() ?: throw IOException("no account"))
         return null
     }
 
-    fun source(folderId: String) = DriveApiSource(folderId, this)
+    override fun disconnect() {
+        val address = account ?: return
+        settings.setAccount(id, null)
+        val request = RevokeAccessRequest.builder().setAccount(Account(address, GOOGLE)).setScopes(listOf(Scope(SCOPE))).build()
+        await(client.revokeAccess(request))
+    }
 
     override fun token(refused: String?): String {
         if (refused != null) await(client.clearToken(ClearTokenRequest.builder().setToken(refused).build()))
@@ -49,7 +62,7 @@ class DriveAuth(context: Context) : AccessTokens {
 
     private fun authorize(): AuthorizationResult {
         val request = AuthorizationRequest.builder().setRequestedScopes(listOf(Scope(SCOPE)))
-        access.driveAccount?.let { request.setAccount(Account(it, "com.google")) }
+        account?.let { request.setAccount(Account(it, GOOGLE)) }
         return await(client.authorize(request.build()))
     }
 
@@ -63,6 +76,8 @@ class DriveAuth(context: Context) : AccessTokens {
     }
 
     private companion object {
+        const val GOOGLE = "com.google"
+
         /** `drive.file` is not documented to cover videos that already are in a chosen folder. */
         const val SCOPE = "https://www.googleapis.com/auth/drive.readonly"
     }

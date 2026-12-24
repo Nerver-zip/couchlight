@@ -40,7 +40,7 @@ class FixtureProvider : DocumentsProvider() {
                 .add(Root.COLUMN_DOCUMENT_ID, ROOT)
                 .add(Root.COLUMN_TITLE, "Fixture")
                 .add(Root.COLUMN_FLAGS, Root.FLAG_SUPPORTS_IS_CHILD)
-                .add(Root.COLUMN_ICON, R.drawable.ic_app)
+                .add(Root.COLUMN_ICON, R.drawable.ic_movie)
         }
 
     override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean =

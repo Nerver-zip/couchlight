@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="run_probe">Test remote reading</string>
-    <string name="cancel_probe">Cancel test</string>
-    <string name="probe_idle">Diagnostics: idle</string>
-    <string name="probe_running">Diagnostics: running…</string>
-    <string name="probe_no_target">Diagnostics: choose a video first.</string>
-</resources>

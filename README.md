@@ -10,7 +10,7 @@ Evidence, measurements and open points are in [docs/FEASIBILITY.md](docs/FEASIBI
 
 ## Build
 
-Requires JDK 21 and an Android SDK with `platforms;android-37.0` and `build-tools;36.0.0`. Set
+Requires JDK 21 and an Android SDK with `platforms;android-37.1` and `build-tools;36.0.0`. Set
 `JAVA_HOME` and `ANDROID_HOME`, or place them in the git-ignored `.toolchain/jdk` and
 `.toolchain/sdk`, which `scripts/gradle.sh` picks up.
 
