@@ -65,8 +65,9 @@ and refuses to open it, which was verified to cause 0 bytes of Drive traffic.
 | Item | Result | Verdict |
 | --- | --- | --- |
 | Range adapter against a hostile mock origin | exact ranges above 4 GiB, ignored or wrong ranges, gzip, redirects, 401 renewal, 403/429/5xx limits, revocation, version change, dropped connection | PASS (mock only) |
-| Google's authorization UI from the app | the official account chooser opens, and cancelling returns to the app with a message | PASS up to the consent |
-| Real file through the API | needs an Android OAuth client registered by the developer | BLOCKED |
+| Google's login from the app | the owner approved it on the phone, and the chosen folder was listed with its 2 videos | PASS |
+| Real movie of 2.27 GiB, simulated player on the LAN, 2 minutes in real time | first second of video in 2.1 s, after a jump to 80 % in 1.8 s and to 20 % in 2.3 s. 0 stalls at an assumed 3.2 Mb/s | PASS |
+| Data used by that test | 71 MiB from Google for 56 MiB delivered, so 15 MiB of read-ahead over three positions. Nothing more in the 5 s after it closed, until the TV began to read. 0 bytes through the Drive app, free storage unchanged | PASS, no full download |
 
 Facts checked in Google's documentation on 2026-12-24:
 
@@ -128,7 +129,7 @@ Checked on the phone through its interface, with a second machine playing a movi
 
 The owner operated the TV and reported that everything looked fine. The server trace shows what the TV
 requested. The TV ran on an earlier build of the same server, with one shared folder, except for the
-three rows about the locked phone, Stop and the new interface.
+rows about the locked phone, Stop, the new interface and Google Drive.
 
 | Check | Evidence | Verdict |
 | --- | --- | --- |
@@ -139,21 +140,20 @@ three rows about the locked phone, Stop and the new interface.
 | Pause and resume | the pause above, then playback went on with a new request | PASS |
 | Phone changes access point during playback | at least four changes between 2.4 and 5 GHz while the TV kept receiving data | PASS |
 | All of this with the phone's screen off, first try | the screen came on about 2.5 minutes into the long stream, because of a developer setting that keeps it on while charging | INCONCLUSIVE |
-| Playback with the phone locked, new app | the owner reports that it works. Log and Android's lock events: with the phone locked, short videos were delivered whole, and the long movie opened and answered two jumps, first byte within 7 ms. The longest locked stretch with the TV reading was 1 min 50 s | PASS for short use. Ten minutes: not tested on the TV |
+| Local videos with the phone locked, new app | short videos were delivered whole, and the long movie opened and answered two jumps, first byte within 7 ms. The longest locked stretch with the TV reading was 1 min 50 s | PASS for short use |
 | Stop during playback, new app | the owner saw the TV report an unstable connection and leave the video. The log shows that this video had been delivered whole before Stop, so the TV gave up because the server was gone, not for lack of data | PASS |
 | Found by the TV with the new interface | trace and screen: "Connected to your TV" within seconds, several times | PASS |
 | Server disappears from the TV's list after Stop | seen by the owner | PASS |
-| Movie from Google Drive | - | BLOCKED: needs the OAuth client |
+| Movie from Google Drive | the owner saw it playing. The app showed "Playing on your TV". Two to three Mb/s arrived from Google while it played, and none of it through the Drive app | PASS |
+| Ten minutes with the phone locked, movie from Google Drive | Android's events: locked with the screen off from 20:28:49 to 20:39:12, 10 min 23 s. Each 10 s sample in that time brought data, 161 MiB in total. The owner found the movie still playing | PASS |
 
 Once, playback stopped for a few seconds after a jump. At that moment a simulated second player was
 using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again without it.
 
 ## Open points
 
-1. Ten minutes without interruption on the TV with the phone locked. The simulated player passed it.
-2. Google Drive with a real account: needs the OAuth client, then a movie, a shared folder and a
-   shortcut to play.
-3. Battery use, which cannot be measured while USB is connected.
-4. The release APK itself is unsigned and was only built and audited. The same optimised code ran on
+1. In Google Drive: a folder shared by another account, and a shortcut to one.
+2. Battery use, which cannot be measured while USB is connected.
+3. The release APK itself is unsigned and was only built and audited. The same optimised code ran on
    the phone with the debug signature.
-5. TalkBack itself was not operated. The tests check what it is given to say.
+4. TalkBack itself was not operated. The tests check what it is given to say.
