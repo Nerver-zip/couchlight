@@ -93,13 +93,14 @@ Facts checked in Google's documentation on 2026-12-24:
 | Simulated playback, 10 minutes, second run | LAN, phone screen off | pause and seeks passed, then the stream stalled about 130 s after the second seek and the client gave up after 30 s without data | FAIL, see below |
 | Simulated playback, 10 minutes, new app | LAN, screen off for 9 min 28 s, then the owner unlocked the phone | 30 s pause resumed on the same connection, seeks 0.11 s and 0.15 s, 600 s with 0 stalls | PASS, short of the full screen-off time |
 | Simulated playback, 10 minutes, final build | LAN, the owner unlocked the phone after 86 s | 30 s pause resumed on the same connection, seeks 0.20 s and 0.53 s, 600 s with 0 stalls, peak PSS 99 MiB | PASS, but no screen-off evidence |
+| Simulated playback, 10 minutes, final build, repeated | LAN, phone screen off the whole time, 2.4 GHz at the start and at the end | 30 s pause resumed on the same connection, seeks 0.23 s and 0.96 s, 600 s with 0 stalls, found again in 0.34 s, peak PSS 63 MiB | PASS |
 | Discovery after the phone changed access point | LAN, screen off | 0 answers to multicast searches while HTTP still worked. A fresh multicast join restored it, so the membership is now renewed every 30 s | Fixed, not yet repeated across a real access point change |
 
 The second run stalled within seconds of the phone moving from a 2.4 GHz to a 5 GHz access point, and it
 moved again 24 s later. The timing points to the network change, but the cause is not proven. The
-service kept running and its address did not change. The stall has not come back in two later full runs,
-where access point changes were not recorded, nor on the TV, which kept playing through at least four. The app holds no Wi-Fi or wake lock,
-because no measurement asks for one.
+service kept running and its address did not change. The stall has not come back in three later
+full runs, which did not record access point changes, nor on the TV, which kept playing through at
+least four. The app holds no Wi-Fi or wake lock, because no measurement asks for one.
 
 ## The app around the server
 
