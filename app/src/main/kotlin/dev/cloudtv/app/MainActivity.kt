@@ -108,7 +108,7 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_DRIVE) {
-            if (resultCode == RESULT_OK) authorizeDrive(mayAsk = false)
+            if (resultCode == RESULT_OK) authorizeDrive(mayAsk = false) else toast(R.string.drive_not_connected)
             return
         }
         if (resultCode != RESULT_OK || data == null) return
