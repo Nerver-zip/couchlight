@@ -49,6 +49,7 @@
     <string name="error_downloads_first">Este app de nuvem baixa o filme inteiro antes de liberar a leitura, então ele não pode ser transmitido direto. Use “Conectar ao Google Drive” ou escolha um vídeo guardado no telefone.</string>
     <string name="error_not_seekable">Este vídeo não permite avançar nem voltar, então não pode ser compartilhado.</string>
     <string name="error_source">Não foi possível ler a origem. Confira a conexão e tente de novo.</string>
+    <string name="drive_not_connected">O Google Drive não foi conectado. Se o Google recusou o app, falta o registro descrito no README.</string>
     <string name="error_drive_setup">O Google não autorizou este app. Confira a conexão, os Serviços do Google Play e o registro do app descrito no README.</string>
     <string name="error_server">Não foi possível abrir o servidor nesta rede. Tente de novo.</string>
 
