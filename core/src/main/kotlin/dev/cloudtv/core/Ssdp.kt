@@ -60,6 +60,7 @@ class SsdpMessages(private val uuid: String, private val location: String, priva
 class SsdpServer(
     private val lan: Lan,
     private val messages: SsdpMessages,
+    private val rejoinMs: Long = 30_000,
     private val onSearch: () -> Unit = {},
 ) {
     private val group = InetSocketAddress(InetAddress.getByName("239.255.255.250"), 1900)
@@ -92,6 +93,7 @@ class SsdpServer(
         scheduler.execute { messages.byebye().forEach { send(it, group) } }
         listOf(300L, 800L, 2_500L).forEach { scheduler.schedule(::announce, it, TimeUnit.MILLISECONDS) }
         scheduler.scheduleWithFixedDelay(::announce, REFRESH_SECONDS, REFRESH_SECONDS, TimeUnit.SECONDS)
+        scheduler.scheduleWithFixedDelay(::renewMembership, rejoinMs, rejoinMs, TimeUnit.MILLISECONDS)
     }
 
     /** Says goodbye and releases the sockets. */
@@ -110,6 +112,24 @@ class SsdpServer(
         }
         listener.close()
         sender.close()
+    }
+
+    /**
+     * Joins again so that the kernel reports the membership. When Wi-Fi roams to another access
+     * point the phone stays a member without saying so, and a router that filters multicast then
+     * sends it no more searches. Measured on a real router: 0 answers before, all of them after.
+     */
+    private fun renewMembership() {
+        try {
+            listener.leaveGroup(group, lan.networkInterface)
+        } catch (_: IOException) {
+            // Not a member any more. Joining is still worth a try.
+        }
+        try {
+            listener.joinGroup(group, lan.networkInterface)
+        } catch (_: IOException) {
+            // The network is briefly gone. The next round tries again.
+        }
     }
 
     private fun announce() = messages.alive().forEach { send(it, group) }
