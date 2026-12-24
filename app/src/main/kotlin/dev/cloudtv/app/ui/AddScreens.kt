@@ -103,7 +103,7 @@ fun AddSheet(clouds: List<CloudOption>, actions: AddActions, onDismiss: () -> Un
     ModalBottomSheet(onDismiss, sheetState = openSheet(), containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp).navigationBarsPadding()) {
             Text(
-                stringResource(R.string.add_source_title), Modifier.padding(start = 4.dp, bottom = 16.dp).semantics { heading() },
+                stringResource(R.string.add_source_title), Modifier.padding(bottom = 16.dp).semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
             )
             AddChoices(clouds, actions)
@@ -115,7 +115,7 @@ fun AddSheet(clouds: List<CloudOption>, actions: AddActions, onDismiss: () -> Un
 @Composable
 fun ConnectSheet(name: String, explanation: String, onContinue: () -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismiss, sheetState = openSheet(), containerColor = MaterialTheme.colorScheme.background) {
-        Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
                 stringResource(R.string.connect_title, name), Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,

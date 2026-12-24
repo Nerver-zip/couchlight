@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cloudtv.app.R
@@ -91,8 +92,8 @@ private val Reading = FontFamily(archivo(FontWeight.Normal), archivo(FontWeight.
 private val Titles = FontFamily(archivo(FontWeight.SemiBold, 112f), archivo(FontWeight.Bold, 112f))
 
 private val Type = Typography().run {
-    fun TextStyle.title(weight: FontWeight = FontWeight.SemiBold) = copy(fontFamily = Titles, fontWeight = weight)
-    fun TextStyle.reading(weight: FontWeight = FontWeight.Normal) = copy(fontFamily = Reading, fontWeight = weight)
+    fun TextStyle.title(weight: FontWeight = FontWeight.SemiBold) = copy(fontFamily = Titles, fontWeight = weight, lineBreak = LineBreak.Heading)
+    fun TextStyle.reading(weight: FontWeight = FontWeight.Normal) = copy(fontFamily = Reading, fontWeight = weight, lineBreak = LineBreak.Paragraph)
     Typography(
         displayLarge = displayLarge.title(), displayMedium = displayMedium.title(), displaySmall = displaySmall.title(),
         headlineLarge = headlineLarge.title(), headlineSmall = headlineSmall.title(),

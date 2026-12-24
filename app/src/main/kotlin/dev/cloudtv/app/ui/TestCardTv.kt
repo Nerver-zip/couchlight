@@ -1,22 +1,23 @@
 package dev.cloudtv.app.ui
 
 import android.animation.ValueAnimator
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -31,16 +32,46 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.sin
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
-/** What the drawn television shows. The bars are the status of the app. */
-enum class TvMode { STANDBY, STARTING, WAITING, CONNECTED, PLAYING, PAUSED }
+/**
+ * What the drawn television shows. The bars are the status of the app: a grey line has nothing to
+ * show, a coloured line is ready, and an open picture is shared.
+ */
+enum class TvMode { STANDBY, READY, STARTING, WAITING, CONNECTED, PLAYING, PAUSED }
 
-/** Where one bar sits on the screen, from 0 at the top to 1 at the bottom. */
-private class Bar(val top: State<Float>, val bottom: State<Float>, val colour: State<Float>)
+/** Where one bar sits on the screen, from 0 at the top to 1 at the bottom, and how much colour it has. */
+private data class BarPose(val top: Float, val bottom: Float, val colour: Float)
+
+/**
+ * The movement of one bar. A transition would replace these curves with a uniform spring whenever
+ * the state changes quickly, and the picture always opens during such a change.
+ */
+private class Bar(private val index: Int, mode: TvMode) {
+    private val start = pose(mode, index)
+    val top = Animatable(start.top)
+    val bottom = Animatable(start.bottom)
+    val colour = Animatable(start.colour)
+
+    /** The picture opens from the middle outwards, and closes towards it a little faster. */
+    suspend fun moveTo(mode: TvMode) = coroutineScope {
+        val distance = abs(index - MIDDLE)
+        val closing = mode <= TvMode.READY
+        val spec = if (closing) tween<Float>(300, (MIDDLE - distance) * 30, Settle) else tween(700, distance * 55, Settle)
+        val target = pose(mode, index)
+        launch { top.animateTo(target.top, spec) }
+        launch { bottom.animateTo(target.bottom, spec) }
+        launch { colour.animateTo(target.colour, tween(if (closing) 500 else 200)) }
+    }
+}
 
 private val Settle = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
 private const val BARS = 7
 private const val MIDDLE = BARS / 2
+
+/** Half the height of the line that a closed picture leaves. */
+private const val LINE = 0.01f
 
 /** On pause, the bars next to the middle one stay up and form a pause sign. */
 private val PauseBars = setOf(MIDDLE - 1, MIDDLE + 1)
@@ -55,12 +86,14 @@ private val Offsets = floatArrayOf(0f, 0.35f, 0.62f, 0.15f, 0.8f, 0.5f, 0.92f)
  */
 @Composable
 fun TestCardTv(mode: TvMode, modifier: Modifier = Modifier) {
+    val bars = remember { List(BARS) { Bar(it, mode) } }
+    LaunchedEffect(mode) { bars.forEach { launch { it.moveTo(mode) } } }
     val transition = updateTransition(mode, label = "tv")
-    val bars = List(BARS) { bar(transition, it) }
     val level by transition.animateFloat({ tween(600, easing = Settle) }, label = "level") { if (it == TvMode.PLAYING) 1f else 0f }
     val sweep by transition.animateFloat({ tween(400) }, label = "sweep") { if (it == TvMode.STARTING || it == TvMode.WAITING) 1f else 0f }
     val moving = remember { ValueAnimator.areAnimatorsEnabled() }
-    val seconds = seconds(running = moving && (level > 0f || sweep > 0f))
+    val running by remember { derivedStateOf { moving && (level > 0f || sweep > 0f) } }
+    val seconds = seconds(running)
     val case = if (MaterialTheme.colorScheme.background.red < 0.5f) Color(0xFF39434B) else Color(0xFF14191D)
 
     Canvas(modifier.aspectRatio(16f / 10.4f)) {
@@ -84,36 +117,12 @@ fun TestCardTv(mode: TvMode, modifier: Modifier = Modifier) {
     }
 }
 
-@Composable
-private fun bar(transition: Transition<TvMode>, index: Int): Bar {
-    // The picture opens from the middle outwards and closes faster than it opens.
-    val distance = abs(index - MIDDLE)
-    @Composable
-    fun value(label: String, target: (TvMode) -> Float) = transition.animateFloat(
-        transitionSpec = {
-            if (targetState == TvMode.STANDBY) tween(260, (MIDDLE - distance) * 18, Settle) else tween(620, distance * 42, Settle)
-        },
-        label = label,
-    ) { target(it) }
-    val line = 0.008f
-    return Bar(
-        top = value("top") {
-            when (it) {
-                TvMode.STANDBY, TvMode.STARTING -> 0.5f - line
-                TvMode.WAITING, TvMode.CONNECTED -> 0f
-                TvMode.PLAYING -> 0.42f
-                TvMode.PAUSED -> if (index in PauseBars) 0.26f else 0.5f
-            }
-        },
-        bottom = value("bottom") {
-            when (it) {
-                TvMode.STANDBY, TvMode.STARTING -> 0.5f + line
-                TvMode.WAITING, TvMode.CONNECTED, TvMode.PLAYING -> 1f
-                TvMode.PAUSED -> if (index in PauseBars) 0.74f else 0.5f
-            }
-        },
-        colour = value("colour") { if (it == TvMode.STANDBY) 0f else 1f },
-    )
+private fun pose(mode: TvMode, index: Int): BarPose = when (mode) {
+    TvMode.STANDBY -> BarPose(0.5f - LINE, 0.5f + LINE, 0f)
+    TvMode.READY, TvMode.STARTING -> BarPose(0.5f - LINE, 0.5f + LINE, 1f)
+    TvMode.WAITING, TvMode.CONNECTED -> BarPose(0f, 1f, 1f)
+    TvMode.PLAYING -> BarPose(0.42f, 1f, 1f)
+    TvMode.PAUSED -> if (index in PauseBars) BarPose(0.26f, 0.74f, 1f) else BarPose(0.5f, 0.5f, 1f)
 }
 
 private fun DrawScope.drawBar(index: Int, bar: Bar, origin: Offset, screen: Size, level: Float, sweep: Float, seconds: Float) {
@@ -141,9 +150,9 @@ private fun seconds(running: Boolean): State<Float> {
     val state = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(running) {
         if (!running) return@LaunchedEffect
-        var last = withFrameMillis { it }
+        var last = withInfiniteAnimationFrameMillis { it }
         while (true) {
-            withFrameMillis { now ->
+            withInfiniteAnimationFrameMillis { now ->
                 state.floatValue += (now - last) / 1000f
                 last = now
             }
