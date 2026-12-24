@@ -45,7 +45,11 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -69,6 +73,7 @@ import dev.cloudtv.app.ShareState
 import dev.cloudtv.app.SourceRow
 import dev.cloudtv.app.titleOf
 import dev.cloudtv.core.Viewer
+import kotlinx.coroutines.delay
 
 /** Everything the home screen can ask for. */
 class HomeActions(
@@ -82,8 +87,8 @@ class HomeActions(
     val sources: AddActions = AddActions(),
 )
 
-fun modeOf(state: ShareState): TvMode = when (state) {
-    is ShareState.Off -> TvMode.STANDBY
+fun modeOf(state: ShareState, empty: Boolean): TvMode = when (state) {
+    is ShareState.Off -> if (empty || state.problem != null) TvMode.STANDBY else TvMode.READY
     ShareState.Starting -> TvMode.STARTING
     is ShareState.On -> when {
         state.playback?.paused == true -> TvMode.PAUSED
@@ -105,7 +110,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium) },
+                title = { Text(stringResource(R.string.app_name), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.titleMedium) },
                 actions = {
                     IconButton(actions.settings) { Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings)) }
                 },
@@ -147,11 +152,17 @@ fun HomeScreen(
 
 @Composable
 private fun Television(share: ShareState, empty: Boolean) {
+    // Starting usually takes a moment only. Its words would flash by, so they wait.
+    var told by remember { mutableStateOf(share) }
+    LaunchedEffect(share) {
+        if (share is ShareState.Starting) delay(400)
+        told = share
+    }
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        TestCardTv(modeOf(share), Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(horizontal = 12.dp))
+        TestCardTv(modeOf(share, empty), Modifier.widthIn(max = 460.dp).fillMaxWidth().padding(horizontal = 12.dp))
         Spacer(Modifier.height(24.dp))
         AnimatedContent(
-            words(share, empty),
+            words(told, empty),
             Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
             transitionSpec = {
                 (fadeIn(tween(260, 90)) + slideInVertically(tween(420, 60, Arrive)) { it / 5 }) togetherWith fadeOut(tween(90))
@@ -168,6 +179,8 @@ private fun Television(share: ShareState, empty: Boolean) {
         }
     }
 }
+
+private const val NO_BREAK_SPACE = '\u00A0'
 
 private data class Words(val title: String, val body: AnnotatedString)
 
@@ -208,7 +221,7 @@ private fun LazyListScope.places(share: ShareState, sources: List<SourceRow>, cl
     item(key = "title") {
         Text(
             stringResource(R.string.sources_title),
-            Modifier.animateItem().padding(start = 4.dp, bottom = 10.dp).semantics { heading() },
+            Modifier.animateItem().padding(bottom = 12.dp).semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
         )
     }
@@ -223,7 +236,7 @@ private fun LazyListScope.places(share: ShareState, sources: List<SourceRow>, cl
     }
     item(key = "note") {
         val metered = (share as? ShareState.On)?.metered == true
-        Column(Modifier.animateItem().padding(start = 4.dp, end = 4.dp, top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.animateItem().padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (metered) Text(stringResource(R.string.metered), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             Text(
                 stringResource(R.string.privacy_note), style = MaterialTheme.typography.bodyMedium,
@@ -262,7 +275,7 @@ private fun contents(contents: Contents?): String {
     return listOfNotNull(
         contents.videos.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.videos, it, it) },
         contents.folders.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.folders, it, it) },
-    ).joinToString()
+    ).joinToString { it.replace(' ', NO_BREAK_SPACE) } // A number stays on the line of its noun.
 }
 
 @Composable

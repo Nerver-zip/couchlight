@@ -10,8 +10,8 @@
     <string name="starting_body">Preparando seus filmes.</string>
     <string name="headline_waiting">Agora olhe para a TV</string>
     <string name="body_waiting">Abra a lista de entradas ou o app de mídia e escolha %1$s.</string>
-    <string name="headline_connected">A TV encontrou este telefone</string>
-    <string name="headline_connected_device">Um aparelho está conectado</string>
+    <string name="headline_connected">Conectado à sua TV</string>
+    <string name="headline_connected_device">Aparelho conectado</string>
     <string name="body_connected">Escolha %1$s na TV e depois um filme.</string>
     <string name="body_connected_device">Algo no seu Wi-Fi está vendo seus filmes.</string>
     <string name="playing_on_tv">Tocando na sua TV</string>
@@ -35,7 +35,7 @@
     <string name="single_videos">Vídeos avulsos</string>
     <string name="counting">Olhando o conteúdo…</string>
     <string name="empty_folder">Nenhum vídeo aqui ainda</string>
-    <string name="privacy_note">Qualquer pessoa neste Wi-Fi pode abrir isto durante o compartilhamento.</string>
+    <string name="privacy_note">Qualquer pessoa neste Wi-Fi pode assistir enquanto você compartilha.</string>
 
     <string name="provider_phone">Este telefone</string>
     <string name="provider_google_drive">Google Drive</string>
@@ -46,7 +46,7 @@
     <string name="add_phone_videos_detail">Só os que você escolher</string>
     <string name="connecting">Conectando…</string>
 
-    <string name="google_drive_explanation">O Google vai pedir que você deixe este app ver e baixar os arquivos do seu Drive. É a menor permissão que toca filmes que já estão numa pasta. O app só abre a pasta que você escolher, não altera nada e não envia nada a ninguém além da sua TV.</string>
+    <string name="google_drive_explanation">O Google vai pedir que você deixe este app ver e baixar os arquivos do seu Drive. É a menor permissão que toca filmes que já estão numa pasta. O app lista suas pastas para você escolher uma, toca só o que está nela e nunca altera nada.</string>
     <string name="connect_title">Conectar ao %1$s</string>
     <string name="my_drive">Meu Drive</string>
     <string name="shared_with_me">Compartilhados comigo</string>
@@ -64,6 +64,7 @@
     <string name="disconnect">Desconectar</string>
     <string name="not_connected">Não conectado</string>
 
+    <string name="default_tv_name">Filmes do %1$s</string>
     <string name="settings_name">Nome na TV</string>
     <string name="settings_name_detail">Vale a partir do próximo compartilhamento.</string>
     <string name="settings_idle">Parar quando ninguém estiver assistindo</string>

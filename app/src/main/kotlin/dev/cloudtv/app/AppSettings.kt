@@ -18,7 +18,7 @@ class AppSettings(private val context: Context) {
     /** Null until the user chooses one, so the default follows the language. */
     val customName: StateFlow<String?> = name
 
-    val defaultName: String get() = "${context.getString(R.string.app_name)} (${Build.MODEL})"
+    val defaultName: String get() = context.getString(R.string.default_tv_name, Build.MODEL)
 
     val tvName: String get() = name.value ?: defaultName
 

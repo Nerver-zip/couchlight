@@ -24,6 +24,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Android interprets debuggable apps, which makes every animation stutter. Build with
+            // -Psmooth to judge how the app feels. Device tests need the normal debug build.
+            isDebuggable = !providers.gradleProperty("smooth").isPresent
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

@@ -10,7 +10,7 @@
     <string name="starting_body">Getting your movies ready.</string>
     <string name="headline_waiting">Now look at your TV</string>
     <string name="body_waiting">Open its source list or media player and choose %1$s.</string>
-    <string name="headline_connected">Your TV found this phone</string>
+    <string name="headline_connected">Connected to your TV</string>
     <string name="headline_connected_device">A device is connected</string>
     <string name="body_connected">Choose %1$s on the TV and pick a movie.</string>
     <string name="body_connected_device">Something on your Wi-Fi is browsing your movies.</string>
@@ -35,7 +35,7 @@
     <string name="single_videos">Single videos</string>
     <string name="counting">Looking inside…</string>
     <string name="empty_folder">No videos here yet</string>
-    <string name="privacy_note">Anyone on this Wi-Fi can open these while sharing is on.</string>
+    <string name="privacy_note">Anyone on this Wi-Fi can watch while you share.</string>
 
     <string name="provider_phone">This phone</string>
     <string name="provider_google_drive">Google Drive</string>
@@ -46,7 +46,7 @@
     <string name="add_phone_videos_detail">Only the ones you pick</string>
     <string name="connecting">Connecting…</string>
 
-    <string name="google_drive_explanation">Google will ask you to let this app see and download your Drive files. That is the smallest permission that can play movies already in a folder. The app only opens the folder you choose, changes nothing and sends nothing to anyone but your TV.</string>
+    <string name="google_drive_explanation">Google will ask you to let this app see and download your Drive files. That is the smallest permission that can play movies already in a folder. The app lists your folders so you can choose one, plays only from that one and never changes anything.</string>
     <string name="connect_title">Connect %1$s</string>
     <string name="my_drive">My Drive</string>
     <string name="shared_with_me">Shared with me</string>
@@ -64,6 +64,7 @@
     <string name="disconnect">Disconnect</string>
     <string name="not_connected">Not connected</string>
 
+    <string name="default_tv_name">%1$s movies</string>
     <string name="settings_name">Name on the TV</string>
     <string name="settings_name_detail">Used the next time you share.</string>
     <string name="settings_idle">Stop when nobody is watching</string>

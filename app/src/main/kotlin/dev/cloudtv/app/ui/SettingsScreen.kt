@@ -102,7 +102,7 @@ fun SettingsScreen(name: String, idleMinutes: Int, accounts: List<AccountRow>, v
                 }
                 PlainRow(R.string.settings_licences, null, groupShape(count - 1, count)) { licences = true }
             }
-            Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 32.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.padding(bottom = 32.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Quiet(R.string.settings_about_network)
                 Text(
                     stringResource(R.string.settings_version, version), style = MaterialTheme.typography.bodyMedium,
@@ -136,7 +136,7 @@ private fun NameField(name: String, save: (String) -> Unit) {
 
 @Composable
 private fun Section(title: Int, content: @Composable () -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Text(stringResource(title), Modifier.padding(start = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
     content()
 }
 
