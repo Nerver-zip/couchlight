@@ -238,6 +238,30 @@ class HttpMediaTest {
     }
 
     @Test
+    fun `access revoked between requests is refused before any header`() {
+        assertEquals(206, get("bytes=0-0").status)
+        reader.notCurrent = AccessLostException("revoked")
+        val refused = get("bytes=0-0")
+        assertEquals(404, refused.status)
+        assertNull(refused.headers["content-range"])
+        assertEquals(1, lost.get())
+        assertTrue(reader.closed)
+    }
+
+    @Test
+    fun `a replaced document is served as a new version`() {
+        val old = get("bytes=0-0")
+        reader.notCurrent = ContentChangedException("edited")
+        val before = reader
+        reader = VirtualReader(500, "v2")
+        val fresh = get("bytes=-1")
+        assertEquals("bytes 499-499/500", fresh.headers["content-range"])
+        assertNotEquals(old.headers["etag"], fresh.headers["etag"])
+        assertTrue(before.closed)
+        assertEquals(0, lost.get())
+    }
+
+    @Test
     fun `refuses other methods, paths, hosts and oversized input`() {
         assertEquals(405, client().use { it.exchange("DELETE", "/m/ok") }.status)
         assertEquals(404, client().use { it.exchange("GET", "/m/guess") }.status)

@@ -165,9 +165,9 @@ def main():
         server = Server(saved["location"])
         try:
             status = server.request("GET", saved["path"], {"Range": "bytes=0-0"})[0].status
-        except OSError:
+        except (OSError, http.client.HTTPException):
             status = None
-        check("old media URL is dead", status in (None, 404), "connection refused" if status is None else f"status {status}")
+        check("old media URL is dead", status in (None, 404), "no answer" if status is None else f"status {status}")
     found = discover(options.server, 5 if options.absent else 15)
     if options.absent:
         check("server is not discoverable", found is None)

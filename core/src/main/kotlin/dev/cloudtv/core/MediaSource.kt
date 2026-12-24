@@ -44,6 +44,13 @@ interface OffsetReader : Closeable {
     /** Changes whenever the content does. Part of every cache key. */
     val version: String
 
+    /**
+     * Fails with [AccessLostException] or [ContentChangedException] when this version may no longer
+     * be served. Cheap enough to call for every request. An open descriptor alone hides both cases.
+     */
+    @Throws(IOException::class)
+    fun ensureCurrent() = Unit
+
     /** Returns the number of bytes read, or -1 at or past the end. Short reads are allowed. */
     @Throws(IOException::class)
     fun readAt(position: Long, buffer: ByteArray, offset: Int, count: Int): Int

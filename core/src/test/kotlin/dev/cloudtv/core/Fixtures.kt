@@ -26,6 +26,11 @@ class VirtualReader(
     val openStreams = AtomicInteger()
     val streamsOpened = AtomicInteger()
     @Volatile var closed = false
+    @Volatile var notCurrent: IOException? = null
+
+    override fun ensureCurrent() {
+        notCurrent?.let { throw it }
+    }
 
     override fun readAt(position: Long, buffer: ByteArray, offset: Int, count: Int): Int {
         if (closed) throw IOException("closed")
