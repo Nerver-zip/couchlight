@@ -1,5 +1,6 @@
 package dev.cloudtv.app
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
 import android.os.SystemClock
@@ -15,6 +16,7 @@ import org.json.JSONObject
 
 /** Adds the probe controls to the debug screen. Results are redacted before they are shown. */
 object Diagnostics {
+    @SuppressLint("StaticFieldLeak") // Holds the application context only.
     @Volatile private var running: Probe? = null
     private val writer = Executors.newSingleThreadExecutor()
 
@@ -42,8 +44,8 @@ object Diagnostics {
         val run = Button(activity).apply { setText(R.string.run_probe) }
         val cancel = Button(activity).apply { setText(R.string.cancel_probe) }
         run.setOnClickListener {
-            val target = access.videos.lastOrNull() ?: access.folder?.let { tree ->
-                access.folderVideo?.let { DocumentsContract.buildDocumentUriUsingTree(tree, it) }
+            val target = access.videos.lastOrNull() ?: (access.folder as? FolderRef.Saf)?.let { folder ->
+                access.folderVideo?.let { DocumentsContract.buildDocumentUriUsingTree(folder.tree, it) }
             }
             if (target == null) {
                 output.setText(R.string.probe_no_target)

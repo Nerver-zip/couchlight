@@ -78,6 +78,12 @@
             android:text="@string/choose_video" />
 
         <Button
+            android:id="@+id/connect_drive"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/connect_drive" />
+
+        <Button
             android:id="@+id/forget"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

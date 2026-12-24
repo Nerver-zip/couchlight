@@ -28,12 +28,20 @@ android {
 
     lint {
         abortOnError = true
-        warningsAsErrors = false
+        warningsAsErrors = true
+        // Raising the target to 37 makes ACCESS_LOCAL_NETWORK mandatory and needs its own test pass.
+        disable += "OldTargetApi"
+        // The app deliberately has no androidx.core dependency.
+        disable += "UseKtx"
+        disable += "ButtonStyle"
+        // New library versions must not break a reproducible build.
+        disable += listOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
     }
 }
 
 dependencies {
     implementation(project(":core"))
+    implementation(libs.play.services.auth)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
