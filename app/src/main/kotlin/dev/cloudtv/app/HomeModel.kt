@@ -60,7 +60,8 @@ sealed interface Message {
     /** [text] may name the [provider]. */
     data class Note(@param:StringRes val text: Int, val provider: CloudProvider? = null) : Message
     data class Removed(val ref: SourceRef, val index: Int) : Message
-    data class UseCloud(val provider: CloudProvider) : Message
+    /** A place that would be downloaded first was refused. [provider] can stream instead, if there is one. */
+    data class DownloadsFirst(val provider: CloudProvider?) : Message
 }
 
 class HomeModel(application: Application) : AndroidViewModel(application) {
@@ -155,7 +156,7 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
             try {
                 save(withContext(Dispatchers.IO) { choose() })
             } catch (_: DownloadsFirstException) {
-                messageQueue.send(Message.UseCloud(app.providers.clouds.first()))
+                messageQueue.send(Message.DownloadsFirst(app.providers.clouds.firstOrNull()))
             } catch (_: IOException) {
                 messageQueue.send(Message.Note(R.string.problem_source))
             }

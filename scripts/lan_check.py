@@ -151,7 +151,7 @@ def throughput(server, path, size, seconds):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="CloudTvBridge", help="text expected in the SSDP SERVER header")
+    parser.add_argument("--server", default="Couchlight", help="text expected in the SSDP SERVER header")
     parser.add_argument("--reference", action="append", default=[], metavar="TITLE=FILE", help="local copy of a published video")
     parser.add_argument("--fixture", action="store_true", help="published items come from the debug fixture provider")
     parser.add_argument("--absent", action="store_true", help="pass only if no server is found")

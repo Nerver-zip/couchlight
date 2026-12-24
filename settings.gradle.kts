@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "cloud-tv-bridge"
+rootProject.name = "couchlight"
 include(":core", ":app")

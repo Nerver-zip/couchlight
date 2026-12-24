@@ -16,6 +16,8 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Google refuses the login of an app it does not know, so Drive is offered only once it is registered.
+        buildConfigField("boolean", "GOOGLE_DRIVE", providers.gradleProperty("googleDrive").getOrElse("false"))
     }
 
     // Offers the languages found in res/ in Android's per-app language setting. English is the default.
@@ -38,6 +40,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {

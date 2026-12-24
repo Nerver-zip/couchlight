@@ -93,7 +93,7 @@ fun SettingsScreen(
                 }
                 Quiet(R.string.settings_idle_detail)
             }
-            Section(R.string.settings_accounts) {
+            if (accounts.isNotEmpty()) Section(R.string.settings_accounts) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     accounts.forEachIndexed { index, account ->
                         GroupRow(

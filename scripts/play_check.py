@@ -72,7 +72,7 @@ def main():
     sys.stdout.reconfigure(line_buffering=True)
 
     adb = lambda *a: subprocess.run(["adb", "-s", options.serial, "shell", *a], capture_output=True, text=True).stdout
-    found = discover("CloudTvBridge", 15)
+    found = discover("Couchlight", 15)
     if not found:
         sys.exit("FAIL  server not found")
     server = Server(found[1]["location"])
@@ -107,7 +107,7 @@ def main():
     player.close()
     done.set()
     print(f"continuous    {options.final:.0f} s, {player.stalls} stalls in total ({player.stalled:.2f} s), {player.received / 1048576:.0f} MiB received")
-    again = discover("CloudTvBridge", 10, DEVICE)
+    again = discover("Couchlight", 10, DEVICE)
     print(f"rediscovery   {again[0]:.2f} s" if again else "rediscovery   FAILED")
     if options.serial:
         print(f"peak PSS      {peak[0] / 1024:.0f} MiB")

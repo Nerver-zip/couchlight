@@ -70,7 +70,8 @@ abstract class CloudProvider : SourceProvider {
 /** Every provider that works. An unfinished one does not belong here. */
 class Providers(context: Context) {
     val phone = PhoneProvider(context)
-    val clouds: List<CloudProvider> = listOf(GoogleDriveProvider(context.app.settings, context))
+    val clouds: List<CloudProvider> =
+        listOfNotNull(GoogleDriveProvider(context.app.settings, context).takeIf { BuildConfig.GOOGLE_DRIVE })
     private val all = clouds + phone
 
     operator fun get(id: String): SourceProvider? = all.firstOrNull { it.id == id }
