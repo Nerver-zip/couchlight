@@ -1,4 +1,4 @@
-# Filmes na TV (cloud-tv-bridge)
+# Movies on TV (cloud-tv-bridge)
 
 An Android app that shares videos you pick on the phone with an LG TV's own media browser, over the
 local Wi-Fi. No TV app, no external server, no transcoding, no root.
@@ -30,21 +30,28 @@ adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
 
 Play Protect may ask to send the app to Google for a check. Either answer allows the installation.
 
-On the phone, open **Filmes na TV** and then:
+On the phone, open **Movies on TV** and then:
 
-1. **Escolher pasta** and pick a folder, then pick one movie. Or tick **Mostrar a pasta inteira na
-   rede** to publish everything under it. **Escolher vídeos** picks single files instead.
-2. **Iniciar**. A notification with **Parar** stays visible while sharing is on.
+1. Tap **Choose folder** and pick a folder, then pick one movie. Or tick **Show the whole folder on the
+   network** to publish everything under it. **Choose videos** picks single files instead.
+2. Tap **Start**. A notification with **Stop** stays visible while sharing is on.
 
-Sharing stops when you tap Parar, when the Wi-Fi changes and when access to the source ends. It never
+Sharing stops when you tap Stop, when the Wi-Fi changes and when access to the source ends. It never
 starts by itself. Anyone on the same Wi-Fi can see what is shared, and HTTP is not encrypted.
+
+### Languages
+
+English is the default and Portuguese is included. Android picks the language from the phone's
+language settings, and from Android 13 it can be changed for this app alone in its system settings.
+To add one, translate `app/src/main/res/values/strings.xml` into `values-<language>/strings.xml`.
+`TranslationsTest` fails when a translation is incomplete or its placeholders differ.
 
 ## On the LG TV
 
 Phone and TV must be on the same Wi-Fi or router, without guest or AP isolation.
 
 1. Press the input or source button, or open the **Media Player** / **Photo & Video** app.
-2. Choose **Filmes na TV (phone model)**.
+2. Choose **Movies on TV (phone model)**.
 3. Open the movie. Pause, then skip forwards and backwards with the remote.
 
 If the server is missing, wait 10 s and reopen the list, then check that both devices use the same
@@ -54,7 +61,7 @@ app does not convert formats.
 ### Acceptance pass
 
 Start sharing, turn the phone's screen off, then on the TV: open the server, play the movie, pause
-for 30 s, resume, jump to about 80 %, return to 20 %, and let it play for 10 minutes. Then tap Parar
+for 30 s, resume, jump to about 80 %, return to 20 %, and let it play for 10 minutes. Then tap Stop
 and check that the server disappears from the list.
 
 ## Google Drive through the official API
@@ -72,7 +79,7 @@ This needs a Google Cloud project that belongs to the developer. App users never
    scripts/gradle.sh :app:signingReport
    ```
 
-4. Install the build signed with that certificate and tap **Conectar ao Google Drive**. No client id
+4. Install the build signed with that certificate and tap **Connect to Google Drive**. No client id
    or secret goes into the code: Google matches the package name and the certificate.
 
 The app asks for `drive.readonly`. The narrower `drive.file` is documented only for files opened or

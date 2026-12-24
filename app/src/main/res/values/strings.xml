@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">Filmes na TV</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name">Movies on TV</string>
 
-    <string name="choose_folder">Escolher pasta</string>
-    <string name="choose_video">Escolher vídeos</string>
-    <string name="choose_folder_video">Escolher um filme da pasta</string>
-    <string name="whole_folder">Mostrar a pasta inteira na rede</string>
-    <string name="start">Iniciar</string>
-    <string name="stop">Parar</string>
-    <string name="forget">Esquecer acesso</string>
-    <string name="connect_drive">Conectar ao Google Drive</string>
-    <string name="choose_drive_folder">Onde está a pasta?</string>
-    <string name="my_drive">Meu Drive</string>
-    <string name="shared_with_me">Compartilhados comigo</string>
-    <string name="use_folder">Usar esta pasta</string>
-    <string name="continue_label">Continuar</string>
-    <string name="drive_explanation">O Google vai pedir permissão para ver e baixar os arquivos do seu Drive. É a menor permissão que permite ler vídeos que já estão numa pasta. O app só lê: abre as pastas que você escolher aqui, não altera nada e não envia nada para outro servidor.</string>
-    <string name="back">Voltar</string>
-    <string name="cancel">Cancelar</string>
+    <string name="choose_folder">Choose folder</string>
+    <string name="choose_video">Choose videos</string>
+    <string name="choose_folder_video">Choose one movie from the folder</string>
+    <string name="whole_folder">Show the whole folder on the network</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="forget">Forget access</string>
+    <string name="connect_drive">Connect to Google Drive</string>
+    <string name="choose_drive_folder">Where is the folder?</string>
+    <string name="my_drive">My Drive</string>
+    <string name="shared_with_me">Shared with me</string>
+    <string name="use_folder">Use this folder</string>
+    <string name="continue_label">Continue</string>
+    <string name="drive_explanation">Google will ask for permission to see and download your Drive files. It is the smallest permission that can read videos already in a folder. The app only reads: it opens the folders you choose here, changes nothing and sends nothing to any other server.</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
 
-    <string name="source_none">Origem: nenhuma. Escolha uma pasta ou alguns vídeos.</string>
-    <string name="source_folder">Origem: pasta “%1$s” (acesso %2$s)</string>
-    <string name="source_drive">Origem: pasta “%1$s” do Google Drive</string>
+    <string name="source_none">Source: none. Choose a folder or some videos.</string>
+    <string name="source_folder">Source: folder “%1$s” (%2$s access)</string>
+    <string name="source_drive">Source: Google Drive folder “%1$s”</string>
     <plurals name="source_videos">
-        <item quantity="one">Origem: %1$d vídeo escolhido (acesso %2$s)</item>
-        <item quantity="other">Origem: %1$d vídeos escolhidos (acesso %2$s)</item>
+        <item quantity="one">Source: %1$d chosen video (%2$s access)</item>
+        <item quantity="other">Source: %1$d chosen videos (%2$s access)</item>
     </plurals>
-    <string name="access_persistent">permanente</string>
-    <string name="access_session">só nesta sessão, escolha de novo depois</string>
-    <string name="access_lost">perdido, escolha de novo</string>
+    <string name="access_persistent">permanent</string>
+    <string name="access_session">this session only, choose again later</string>
+    <string name="access_lost">lost, choose again</string>
 
-    <string name="visible_nothing">Na TV: nada selecionado ainda.</string>
-    <string name="visible_folder">Na TV: todos os vídeos desta pasta e das subpastas.</string>
-    <string name="visible_items">Na TV:\n%1$s</string>
-    <string name="visible_unknown">Na TV: não foi possível ler o nome agora.</string>
-    <string name="loading">Carregando…</string>
+    <string name="visible_nothing">On the TV: nothing selected yet.</string>
+    <string name="visible_folder">On the TV: every video in this folder and its subfolders.</string>
+    <string name="visible_items">On the TV:\n%1$s</string>
+    <string name="visible_unknown">On the TV: the name could not be read right now.</string>
+    <string name="loading">Loading…</string>
 
-    <string name="status_off">Compartilhamento desligado.</string>
-    <string name="status_starting">Iniciando…</string>
-    <string name="status_on">Compartilhando como “%1$s”. Na TV, abra a lista de entradas ou o app de mídia e escolha esse nome.</string>
-    <string name="status_metered">Atenção: esta rede Wi-Fi é limitada e o filme vai consumir dados.</string>
-    <string name="privacy_note">Qualquer aparelho nesta rede Wi-Fi pode ver o que estiver compartilhado, e a transmissão não é criptografada. Use só em redes de confiança.</string>
+    <string name="status_off">Sharing is off.</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_on">Sharing as “%1$s”. On the TV, open the input list or the media app and choose this name.</string>
+    <string name="status_metered">Careful: this Wi-Fi network is metered and the movie will use data.</string>
+    <string name="privacy_note">Any device on this Wi-Fi network can see what is shared, and the stream is not encrypted. Use it only on networks you trust.</string>
 
-    <string name="error_nothing_selected">Escolha o que mostrar na TV antes de iniciar.</string>
-    <string name="error_no_wifi">Conecte o telefone ao mesmo Wi-Fi da TV e toque em Iniciar.</string>
-    <string name="error_network_changed">A rede mudou e o compartilhamento parou. Toque em Iniciar para usar a rede atual.</string>
-    <string name="error_access_lost">O acesso à origem foi perdido. Escolha a pasta ou o vídeo de novo.</string>
-    <string name="error_downloads_first">Este app de nuvem baixa o filme inteiro antes de liberar a leitura, então ele não pode ser transmitido direto. Use “Conectar ao Google Drive” ou escolha um vídeo guardado no telefone.</string>
-    <string name="error_not_seekable">Este vídeo não permite avançar nem voltar, então não pode ser compartilhado.</string>
-    <string name="error_source">Não foi possível ler a origem. Confira a conexão e tente de novo.</string>
-    <string name="drive_not_connected">O Google Drive não foi conectado. Se o Google recusou o app, falta o registro descrito no README.</string>
-    <string name="error_drive_setup">O Google não autorizou este app. Confira a conexão, os Serviços do Google Play e o registro do app descrito no README.</string>
-    <string name="error_server">Não foi possível abrir o servidor nesta rede. Tente de novo.</string>
+    <string name="error_nothing_selected">Choose what to show on the TV before you start.</string>
+    <string name="error_no_wifi">Connect the phone to the same Wi-Fi as the TV and tap Start.</string>
+    <string name="error_network_changed">The network changed and sharing stopped. Tap Start to use the current network.</string>
+    <string name="error_access_lost">Access to the source was lost. Choose the folder or the video again.</string>
+    <string name="error_downloads_first">This cloud app downloads the whole movie before it can be read, so it cannot be streamed directly. Use “Connect to Google Drive” or choose a video stored on the phone.</string>
+    <string name="error_not_seekable">This video does not support seeking, so it cannot be shared.</string>
+    <string name="error_source">The source could not be read. Check the connection and try again.</string>
+    <string name="drive_not_connected">Google Drive was not connected. If Google rejected the app, the registration described in the README is missing.</string>
+    <string name="error_drive_setup">Google did not authorize this app. Check the connection, Google Play services and the app registration described in the README.</string>
+    <string name="error_server">The server could not be opened on this network. Try again.</string>
 
-    <string name="picker_missing">Nenhum seletor de arquivos disponível neste aparelho.</string>
-    <string name="folder_empty">Nenhum vídeo aqui.</string>
+    <string name="picker_missing">No file picker is available on this device.</string>
+    <string name="folder_empty">No videos here.</string>
 
-    <string name="channel_name">Compartilhamento com a TV</string>
-    <string name="notification_title">Compartilhando com a TV</string>
-    <string name="notification_text">Toque em Parar quando terminar.</string>
+    <string name="channel_name">Sharing with the TV</string>
+    <string name="notification_title">Sharing with the TV</string>
+    <string name="notification_text">Tap Stop when you are done.</string>
 </resources>

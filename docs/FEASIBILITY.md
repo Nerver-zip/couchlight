@@ -89,8 +89,25 @@ Facts checked in Google's documentation on 2026-12-24:
 | Grant revoked in Android settings while streaming | LAN | first run FAILED: the open stream continued. After the fix it ends within about 3 s and sharing stops | PASS after fix |
 | Seek latency | LAN | median 26-58 ms, worst 309 ms | PASS |
 | Throughput | LAN | 16-20 Mb/s, far above the 2.7-3.2 Mb/s of a 2.4-2.9 GB two-hour movie | PASS |
-@@PLAY@@
+| Simulated playback, 10 minutes, first run | LAN, phone screen off for only 452 s of it | 30 s pause resumed on the same connection, seeks 0.14 s and 0.10 s, 600 s with 0 stalls, peak PSS 99 MiB | PASS, but not full screen-off evidence |
+| Simulated playback, 10 minutes, second run | LAN, phone screen off | pause and seeks passed, then the stream stalled about 130 s after the second seek and the client gave up after 30 s without data | FAIL, see below |
+| Discovery after the phone changed access point | LAN, screen off | 0 answers to multicast searches while HTTP still worked. A fresh multicast join restored it, so the membership is now renewed every 30 s | Fixed, not yet repeated across a real access point change |
+
+The second run stalled within seconds of the phone moving from a 2.4 GHz to a 5 GHz access point, and it
+moved again 24 s later. The timing points to the network change, but the cause is not proven. The
+service kept running and its address did not change. The app holds no Wi-Fi or wake lock. How a TV
+reacts to such a stall is not known.
 
 ## LG TV
 
-@@LG@@
+The owner operated the TV, and the server trace shows what it requested. The phone's screen was off.
+
+| Check | Evidence | Verdict |
+| --- | --- | --- |
+| Server found, described, subscribed and browsed | trace | PASS |
+| Local MP4 (H.264, AAC) plays | owner saw it play, trace shows the TV streaming | PASS |
+| Jumps to other positions | trace: ranges from about 37 %, 52 % and 74 % of the file, first byte within 12 ms | PASS for the requests, picture after a jump not yet confirmed |
+| Pause for 30 s and resume | - | INCONCLUSIVE: not yet confirmed |
+| 10 minutes without interruption | - | INCONCLUSIVE: not yet done |
+| Server disappears after Stop | - | INCONCLUSIVE: not yet done |
+| Movie from Google Drive | - | BLOCKED: needs the OAuth client |

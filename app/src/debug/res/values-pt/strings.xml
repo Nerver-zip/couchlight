@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="run_probe">Testar leitura remota</string>
+    <string name="cancel_probe">Cancelar teste</string>
+    <string name="probe_idle">Diagnóstico: parado</string>
+    <string name="probe_running">Diagnóstico: em andamento…</string>
+    <string name="probe_no_target">Diagnóstico: escolha um vídeo antes.</string>
+</resources>
