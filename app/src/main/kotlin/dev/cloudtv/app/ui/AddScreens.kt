@@ -73,7 +73,7 @@ fun AddChoices(clouds: List<CloudOption>, actions: AddActions, modifier: Modifie
         clouds.forEachIndexed { index, cloud ->
             GroupRow(
                 cloud.icon, stringResource(cloud.name),
-                stringResource(if (cloud.connecting) R.string.connecting else R.string.add_google_drive),
+                stringResource(if (cloud.connecting) R.string.connecting else R.string.add_cloud_detail),
                 groupShape(index, count), onClick = { if (!cloud.connecting) actions.cloud(cloud.id) },
             ) {
                 if (cloud.connecting) CircularProgressIndicator(Modifier.padding(end = 12.dp).size(24.dp), strokeWidth = 2.5.dp) else Chevron()

@@ -39,7 +39,7 @@
 
     <string name="provider_phone">This phone</string>
     <string name="provider_google_drive">Google Drive</string>
-    <string name="add_google_drive">Stream without downloading</string>
+    <string name="add_cloud_detail">Stream without downloading</string>
     <string name="add_phone_folder">A folder on this phone</string>
     <string name="add_phone_folder_detail">Everything inside it, subfolders too</string>
     <string name="add_phone_videos">Single videos</string>
@@ -56,9 +56,9 @@
     <string name="no_folders">No folders inside</string>
     <string name="browse_failed">This folder could not be opened. Check your connection.</string>
     <string name="cloud_not_connected">Not connected. You can try again any time.</string>
-    <string name="cloud_setup_failed">Google did not accept this app. Check your connection. If it keeps happening, the app still needs its registration with Google.</string>
+    <string name="cloud_setup_failed">%1$s did not accept this app. Check your connection. If it keeps happening, the app still has to be registered there.</string>
     <string name="cloud_disconnected">Disconnected</string>
-    <string name="cloud_disconnected_locally">Removed from this phone. Google could not be reached to end the permission there.</string>
+    <string name="cloud_disconnected_locally">Removed from this phone. %1$s could not be reached to end the permission there.</string>
     <string name="use_cloud_instead">That picker downloads the whole movie first. Connect %1$s instead.</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
@@ -80,6 +80,10 @@
     <string name="settings_about_network">Movies go straight from this phone to your TV and are not stored on the way. The connection inside your Wi-Fi is not encrypted, so share only on networks you trust.</string>
     <string name="settings_version">Version %1$s</string>
 
+    <string name="row_access_lost">Access ended. Tap to renew it.</string>
+    <string name="row_downloads_first">Downloads whole movies first. Tap to replace.</string>
+    <string name="row_not_seekable">Can only be read from start to end.</string>
+    <string name="row_source">Could not be opened. Tap to try again.</string>
     <string name="problem_nothing_title">Nothing to show yet</string>
     <string name="problem_nothing">Choose a folder or a video first.</string>
     <string name="problem_no_wifi_title">Not on Wi-Fi</string>
@@ -87,7 +91,7 @@
     <string name="problem_network_changed_title">The Wi-Fi changed</string>
     <string name="problem_network_changed">Sharing stopped to stay on one network. Share again to use this one.</string>
     <string name="problem_access_lost_title">Access ended</string>
-    <string name="problem_access_lost">Android or the service no longer allows this place. Choose it again.</string>
+    <string name="problem_access_lost">The permission to read your movies is gone. Choose the place again.</string>
     <string name="problem_downloads_first_title">This cannot be streamed</string>
     <string name="problem_downloads_first">The app behind it downloads whole movies first. Connect the service here instead.</string>
     <string name="problem_not_seekable_title">This cannot be streamed</string>

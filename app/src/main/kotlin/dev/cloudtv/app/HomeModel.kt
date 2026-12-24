@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import dev.cloudtv.core.AccessLostException
 import dev.cloudtv.core.MediaEntry
 import dev.cloudtv.core.VideoTypes
 import java.io.IOException
@@ -56,7 +57,8 @@ data class Browser(
 
 /** A one-time message at the bottom of the screen. */
 sealed interface Message {
-    data class Note(@param:StringRes val text: Int) : Message
+    /** [text] may name the [provider]. */
+    data class Note(@param:StringRes val text: Int, val provider: CloudProvider? = null) : Message
     data class Removed(val ref: SourceRef, val index: Int) : Message
     data class UseCloud(val provider: CloudProvider) : Message
 }
@@ -69,6 +71,9 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
     private val browsing = MutableStateFlow<Browser?>(null)
     private val waiting = MutableStateFlow<CloudProvider?>(null)
     private var loading: Job? = null
+
+    /** The place that a picker or a login was opened to repair. */
+    private var repairing: String? = null
 
     val share: StateFlow<ShareState> = ShareStatus.state
     val messages: Flow<Message> = messageQueue.receiveAsFlow()
@@ -92,7 +97,7 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
     private fun row(ref: SourceRef, count: Result<Contents>?, state: ShareState): SourceRow {
         val provider = app.providers[ref.provider]
         val problem = when {
-            provider?.hasAccess(ref) != true -> Problem.ACCESS_LOST
+            provider?.hasAccess(ref) != true || count?.exceptionOrNull() is AccessLostException -> Problem.ACCESS_LOST
             state is ShareState.On -> state.unavailable[ref.id]
             count?.isFailure == true -> Problem.SOURCE_FAILED
             else -> null
@@ -120,6 +125,23 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
 
     private fun isVideo(entry: MediaEntry) = !entry.isContainer && VideoTypes.resolve(entry.mimeType, entry.title) != null
 
+    /** Call before a picker or a login opens. A pick then replaces [repaired], if there is one. */
+    fun choosing(repaired: SourceRef? = null) {
+        repairing = repaired?.id
+    }
+
+    private fun save(ref: SourceRef) {
+        app.sources.add(ref, repairing)
+        accessChanged()
+    }
+
+    /** The same place chosen again changes nothing in the list, but what it allows is new. */
+    private fun accessChanged() {
+        repairing = null
+        refresh()
+        ShareService.retry(app)
+    }
+
     fun addPhoneFolder(uri: Uri, flags: Int) = addFromPhone { app.providers.phone.folder(uri, flags) }
 
     fun addPhoneVideos(uris: List<Uri>, flags: Int) = addFromPhone { app.providers.phone.videos(uris, flags) }
@@ -127,7 +149,7 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
     private fun addFromPhone(choose: () -> SourceRef) {
         viewModelScope.launch {
             try {
-                app.sources.add(withContext(Dispatchers.IO) { choose() })
+                save(withContext(Dispatchers.IO) { choose() })
             } catch (_: DownloadsFirstException) {
                 messageQueue.send(Message.UseCloud(app.providers.clouds.first()))
             } catch (_: IOException) {
@@ -170,13 +192,15 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
                 withContext(Dispatchers.IO) { provider.connect() }
             } catch (_: IOException) {
                 waiting.value = null
-                messageQueue.send(Message.Note(R.string.cloud_setup_failed))
+                messageQueue.send(Message.Note(R.string.cloud_setup_failed, provider))
                 return@launch
             }
             when {
                 consent == null -> {
                     waiting.value = null
-                    openLevel(Browser(provider))
+                    // A folder chosen before only needed the login.
+                    val known = app.sources.sources.value.any { it.id == repairing && it.provider == provider.id }
+                    if (known) accessChanged() else openLevel(Browser(provider))
                 }
                 mayAsk -> consentQueue.send(consent.intentSender)
                 else -> consentRefused()
@@ -193,7 +217,7 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
             } catch (_: IOException) {
                 R.string.cloud_disconnected_locally
             }
-            messageQueue.send(Message.Note(text))
+            messageQueue.send(Message.Note(text, provider))
         }
     }
 
@@ -218,7 +242,7 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
     fun chooseFolder() {
         val current = browsing.value?.takeIf { it.canChoose } ?: return
         val folder = current.path.last()
-        app.sources.add(SourceRef.folder(current.provider.id, folder.id, folder.title))
+        save(SourceRef.folder(current.provider.id, folder.id, folder.title))
         closeBrowser()
     }
 

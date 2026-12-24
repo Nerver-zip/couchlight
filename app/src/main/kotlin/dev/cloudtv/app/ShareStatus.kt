@@ -8,14 +8,19 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 
 /** Why sharing is off, or why one source is missing. Each says what the user can do next. */
-enum class Problem(@param:StringRes val title: Int, @param:StringRes val message: Int) {
+enum class Problem(
+    @param:StringRes val title: Int,
+    @param:StringRes val message: Int,
+    /** The same in one line, for the row of the source that has it. */
+    @param:StringRes val inRow: Int = message,
+) {
     NOTHING_SELECTED(R.string.problem_nothing_title, R.string.problem_nothing),
     NO_WIFI(R.string.problem_no_wifi_title, R.string.problem_no_wifi),
     NETWORK_CHANGED(R.string.problem_network_changed_title, R.string.problem_network_changed),
-    ACCESS_LOST(R.string.problem_access_lost_title, R.string.problem_access_lost),
-    DOWNLOADS_FIRST(R.string.problem_downloads_first_title, R.string.problem_downloads_first),
-    NOT_SEEKABLE(R.string.problem_not_seekable_title, R.string.problem_not_seekable),
-    SOURCE_FAILED(R.string.problem_source_title, R.string.problem_source),
+    ACCESS_LOST(R.string.problem_access_lost_title, R.string.problem_access_lost, R.string.row_access_lost),
+    DOWNLOADS_FIRST(R.string.problem_downloads_first_title, R.string.problem_downloads_first, R.string.row_downloads_first),
+    NOT_SEEKABLE(R.string.problem_not_seekable_title, R.string.problem_not_seekable, R.string.row_not_seekable),
+    SOURCE_FAILED(R.string.problem_source_title, R.string.problem_source, R.string.row_source),
     SERVER_FAILED(R.string.problem_server_title, R.string.problem_server),
     IDLE(R.string.problem_idle_title, R.string.problem_idle),
 }

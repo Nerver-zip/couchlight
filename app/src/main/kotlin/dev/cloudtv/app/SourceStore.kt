@@ -27,22 +27,29 @@ data class SourceRef(
     }
 }
 
+/**
+ * The list with [ref] in it. A place is listed once, and all single videos form one place.
+ * [insteadOf] is the id of a place that stopped working. What the user picked takes its position.
+ */
+fun List<SourceRef>.adding(ref: SourceRef, insteadOf: String? = null): List<SourceRef> {
+    val same = firstOrNull { it.provider == ref.provider && it.folder == ref.folder }
+    val broken = firstOrNull { it.id == insteadOf }
+    return when {
+        broken != null && (same == null || same == broken) -> map { if (it == broken) ref.copy(id = broken.id) else it }
+        broken != null -> (this - broken).adding(ref)
+        same == null -> this + ref
+        else -> map { if (it == same) it.copy(title = ref.title, videos = (it.videos + ref.videos).distinct()) else it }
+    }
+}
+
 /** Remembers the chosen sources, in the order they were added. */
 class SourceStore(context: Context) {
     private val prefs = context.getSharedPreferences("sources", Context.MODE_PRIVATE)
     private val current = MutableStateFlow(read())
     val sources: StateFlow<List<SourceRef>> = current
 
-    /** Adds [ref], or joins it with what is already there. */
     @Synchronized
-    fun add(ref: SourceRef) {
-        val same = current.value.firstOrNull { it.provider == ref.provider && it.folder == ref.folder }
-        when {
-            same == null -> write(current.value + ref)
-            ref.folder == null -> replace(same.copy(videos = (same.videos + ref.videos).distinct()))
-            else -> replace(same.copy(title = ref.title))
-        }
-    }
+    fun add(ref: SourceRef, insteadOf: String? = null) = write(current.value.adding(ref, insteadOf))
 
     @Synchronized
     fun insert(index: Int, ref: SourceRef) {
@@ -50,9 +57,6 @@ class SourceStore(context: Context) {
             write(current.value.toMutableList().apply { add(index.coerceIn(0, size), ref) })
         }
     }
-
-    @Synchronized
-    fun replace(ref: SourceRef) = write(current.value.map { if (it.id == ref.id) ref else it })
 
     @Synchronized
     fun remove(id: String) = write(current.value.filter { it.id != id })

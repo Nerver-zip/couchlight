@@ -107,6 +107,9 @@ fun HomeScreen(
     actions: HomeActions,
     snackbar: SnackbarHostState,
 ) {
+    // Nothing is ready when every place has a problem, whatever ended the last share.
+    val stuck = sources.takeIf { rows -> rows.all { it.problem != null } }?.firstOrNull()?.problem
+    val shown = if (share == ShareState.Off() && stuck != null) ShareState.Off(stuck) else share
     Scaffold(
         topBar = {
             TopAppBar(
@@ -131,7 +134,7 @@ fun HomeScreen(
                     Column(
                         Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                         verticalArrangement = Arrangement.Center,
-                    ) { Television(share, sources.isEmpty()) }
+                    ) { Television(shown, sources.isEmpty()) }
                     LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(vertical = 16.dp)) {
                         places(share, sources, clouds, actions)
                     }
@@ -141,7 +144,7 @@ fun HomeScreen(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
                 ) {
-                    item(key = "tv") { Television(share, sources.isEmpty()) }
+                    item(key = "tv") { Television(shown, sources.isEmpty()) }
                     item(key = "gap") { Spacer(Modifier.height(28.dp)) }
                     places(share, sources, clouds, actions)
                 }
@@ -253,7 +256,7 @@ private fun SourceItem(row: SourceRow, shape: androidx.compose.ui.graphics.Shape
     GroupRow(
         icon = if (problem != null) R.drawable.ic_problem else row.icon,
         title = title,
-        detail = if (problem != null) stringResource(problem.message) else "${stringResource(row.provider)} · ${contents(row.contents)}",
+        detail = if (problem != null) stringResource(problem.inRow) else "${stringResource(row.provider)} · ${contents(row.contents)}",
         shape = shape,
         modifier = modifier,
         detailColor = if (problem != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
