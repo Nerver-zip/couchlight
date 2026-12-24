@@ -139,10 +139,10 @@ three rows about the locked phone, Stop and the new interface.
 | Pause and resume | the pause above, then playback went on with a new request | PASS |
 | Phone changes access point during playback | at least four changes between 2.4 and 5 GHz while the TV kept receiving data | PASS |
 | All of this with the phone's screen off, first try | the screen came on about 2.5 minutes into the long stream, because of a developer setting that keeps it on while charging | INCONCLUSIVE |
-| Playback with the phone locked, new app | the owner reports that it works. How long it ran is not yet read from the app's log | PASS by the owner's report, length unconfirmed |
-| Stop while the TV plays, new app | the owner saw the TV report an unstable connection and leave the video. The message is the TV's own | PASS |
+| Playback with the phone locked, new app | the owner reports that it works. Log and Android's lock events: with the phone locked, short videos were delivered whole, and the long movie opened and answered two jumps, first byte within 7 ms. The longest locked stretch with the TV reading was 1 min 50 s | PASS for short use. Ten minutes: not tested on the TV |
+| Stop during playback, new app | the owner saw the TV report an unstable connection and leave the video. The log shows that this video had been delivered whole before Stop, so the TV gave up because the server was gone, not for lack of data | PASS |
 | Found by the TV with the new interface | trace and screen: "Connected to your TV" within seconds, several times | PASS |
-| Server disappears from the TV's list after Stop | shown only from a second machine. The owner's report does not mention the list | INCONCLUSIVE |
+| Server disappears from the TV's list after Stop | seen by the owner | PASS |
 | Movie from Google Drive | - | BLOCKED: needs the OAuth client |
 
 Once, playback stopped for a few seconds after a jump. At that moment a simulated second player was
@@ -150,8 +150,7 @@ using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again
 
 ## Open points
 
-1. The length of the TV run with the phone locked, to be read from the app's log, and whether the TV's
-   list still shows the server after Stop.
+1. Ten minutes without interruption on the TV with the phone locked. The simulated player passed it.
 2. Google Drive with a real account: needs the OAuth client, then a movie, a shared folder and a
    shortcut to play.
 3. Battery use, which cannot be measured while USB is connected.
