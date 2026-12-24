@@ -157,7 +157,7 @@ class ScreensTest {
     @Test
     fun settingsShowAndChangeTheIdleLimit() {
         var idle by mutableStateOf(60)
-        compose.setContent { AppTheme { SettingsScreen("Living room", idle, emptyList(), "1", SettingsActions(idle = { idle = it })) } }
+        compose.setContent { AppTheme { SettingsScreen("Living room", "Phone", idle, emptyList(), "1", SettingsActions(idle = { idle = it })) } }
         compose.onNodeWithText(text(R.string.idle_60)).assertIsSelected()
         compose.onNodeWithText(text(R.string.idle_never)).performScrollTo().performClick()
         compose.onNodeWithText(text(R.string.idle_never)).assertIsSelected()

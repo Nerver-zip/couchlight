@@ -7,25 +7,25 @@ import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 /** The few choices a user has, and the identity that TVs recognise this phone by. */
 class AppSettings(private val context: Context) {
     private val choices = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     private val identity = context.getSharedPreferences("identity", Context.MODE_PRIVATE)
     private val idle = MutableStateFlow(choices.getInt(KEY_IDLE, DEFAULT_IDLE_MINUTES))
-    private val name = MutableStateFlow(choices.getString(KEY_NAME, null))
-
-    /** Null until the user chooses one, so the default follows the language. */
-    val customName: StateFlow<String?> = name
+    private val connected = MutableStateFlow(
+        identity.all.filterKeys { it.startsWith(ACCOUNT) }.map { (key, value) -> key.removePrefix(ACCOUNT) to value as String }.toMap(),
+    )
 
     val defaultName: String get() = context.getString(R.string.default_tv_name, Build.MODEL)
 
-    val tvName: String get() = name.value ?: defaultName
+    /** The default is not stored, so it follows the language until the user chooses a name. */
+    val tvName: String get() = choices.getString(KEY_NAME, null) ?: defaultName
 
     fun setTvName(value: String) {
         val next = value.trim().take(MAX_NAME).takeIf { it.isNotEmpty() && it != defaultName }
         choices.edit().putString(KEY_NAME, next).apply()
-        name.value = next
     }
 
     /** Minutes without playback before sharing ends, or 0 for never. */
@@ -36,10 +36,13 @@ class AppSettings(private val context: Context) {
         idle.value = value
     }
 
-    /** The account that consented, so that later requests do not ask which one to use. */
-    fun account(provider: String): String? = identity.getString("account:$provider", null)
+    /** The account that consented at each provider, so that later requests do not ask which one to use. */
+    val accounts: StateFlow<Map<String, String>> = connected
 
-    fun setAccount(provider: String, value: String?) = identity.edit().putString("account:$provider", value).apply()
+    fun setAccount(provider: String, value: String?) {
+        identity.edit().putString(ACCOUNT + provider, value).apply()
+        connected.update { if (value == null) it - provider else it + (provider to value) }
+    }
 
     /** Random, so it says nothing about the phone, and stable, so renderers recognise the server. */
     val deviceUuid: String
@@ -57,6 +60,7 @@ class AppSettings(private val context: Context) {
     companion object {
         const val DEFAULT_IDLE_MINUTES = 60
         const val MAX_NAME = 40
+        private const val ACCOUNT = "account:"
         private const val KEY_IDLE = "idleMinutes"
         private const val KEY_NAME = "tvName"
         private const val KEY_UUID = "uuid"

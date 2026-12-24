@@ -96,6 +96,8 @@ fun BackScreen(onBack: () -> Unit, content: @Composable () -> Unit) {
         try {
             events.collect { progress.snapTo(it.progress) }
             onBack()
+            // The screen may stay and show the level above.
+            progress.animateTo(0f)
         } catch (e: CancellationException) {
             progress.animateTo(0f)
             throw e

@@ -52,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
@@ -250,7 +251,7 @@ private fun LazyListScope.places(share: ShareState, sources: List<SourceRow>, cl
 }
 
 @Composable
-private fun SourceItem(row: SourceRow, shape: androidx.compose.ui.graphics.Shape, actions: HomeActions, modifier: Modifier) {
+private fun SourceItem(row: SourceRow, shape: Shape, actions: HomeActions, modifier: Modifier) {
     val title = row.ref.title.ifEmpty { stringResource(R.string.single_videos) }
     val problem = row.problem
     GroupRow(

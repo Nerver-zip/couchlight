@@ -37,7 +37,7 @@ class GoogleDriveProvider(private val settings: AppSettings, context: Context) :
         CloudPlace(GoogleDriveApi.SHARED_WITH_ME, R.string.shared_with_me),
     )
     override val api = GoogleDriveApi(this)
-    override val account: String? get() = settings.account(id)
+    override val account: String? get() = settings.accounts.value[id]
 
     override fun connect(): PendingIntent? {
         val result = authorize()

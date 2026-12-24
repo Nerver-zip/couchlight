@@ -113,8 +113,12 @@ class HomeModel(application: Application) : AndroidViewModel(application) {
             val result = withContext(Dispatchers.IO) {
                 try {
                     val provider = app.providers[ref.provider] ?: throw IOException("unknown provider")
-                    val entries = if (ref.folder == null) null else provider.open(ref).source.list(null).entries
-                    Result.success(if (entries == null) Contents(ref.videos.size, 0) else Contents(entries.count(::isVideo), entries.count { it.isContainer }))
+                    if (ref.folder == null) {
+                        Result.success(Contents(ref.videos.size, 0))
+                    } else {
+                        val entries = provider.open(ref).source.list(null).entries
+                        Result.success(Contents(entries.count(::isVideo), entries.count { it.isContainer }))
+                    }
                 } catch (e: IOException) {
                     Result.failure(e)
                 }

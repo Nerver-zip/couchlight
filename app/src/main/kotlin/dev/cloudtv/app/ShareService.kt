@@ -71,7 +71,8 @@ class ShareService : Service() {
                 onControl(::startSharing)
             }
         } else if (intent?.action == ACTION_RETRY) {
-            onControl(::followSources)
+            // May arrive just after sharing ended. Then nothing must stay behind.
+            if (ShareStatus.state.value is ShareState.Off) stopSelf(startId) else onControl(::followSources)
         } else {
             end(null)
         }

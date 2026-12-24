@@ -38,10 +38,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -55,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import dev.cloudtv.app.Browser
 import dev.cloudtv.app.R
 import dev.cloudtv.core.MediaEntry
+import kotlinx.coroutines.launch
 
 /** Decelerates like something with weight. Used for everything that arrives. */
 val Arrive = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
@@ -98,15 +104,36 @@ private fun Chevron() =
 @Composable
 private fun openSheet() = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
 
+/** Lets the sheet slide away before what was tapped happens. A second tap meanwhile does nothing. */
+@Composable
+private fun SheetState.leaving(onGone: () -> Unit): (then: () -> Unit) -> Unit {
+    val scope = rememberCoroutineScope()
+    var left by remember { mutableStateOf(false) }
+    return { then ->
+        if (!left) {
+            left = true
+            scope.launch { hide() }.invokeOnCompletion {
+                onGone()
+                then()
+            }
+        }
+    }
+}
+
 @Composable
 fun AddSheet(clouds: List<CloudOption>, actions: AddActions, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismiss, sheetState = openSheet(), containerColor = MaterialTheme.colorScheme.background) {
+    val sheet = openSheet()
+    val leave = sheet.leaving(onDismiss)
+    ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp).navigationBarsPadding()) {
             Text(
                 stringResource(R.string.add_source_title), Modifier.padding(bottom = 16.dp).semantics { heading() },
                 style = MaterialTheme.typography.headlineSmall,
             )
-            AddChoices(clouds, actions)
+            AddChoices(
+                clouds,
+                AddActions({ id -> leave { actions.cloud(id) } }, { leave(actions.phoneFolder) }, { leave(actions.phoneVideos) }),
+            )
         }
     }
 }
@@ -114,7 +141,9 @@ fun AddSheet(clouds: List<CloudOption>, actions: AddActions, onDismiss: () -> Un
 /** The permission is broader than its use, so that is said before the provider's own screen appears. */
 @Composable
 fun ConnectSheet(name: String, explanation: String, onContinue: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismiss, sheetState = openSheet(), containerColor = MaterialTheme.colorScheme.background) {
+    val sheet = openSheet()
+    val leave = sheet.leaving(onDismiss)
+    ModalBottomSheet(onDismiss, sheetState = sheet, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.padding(horizontal = 20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(
                 stringResource(R.string.connect_title, name), Modifier.semantics { heading() },
@@ -122,8 +151,8 @@ fun ConnectSheet(name: String, explanation: String, onContinue: () -> Unit, onDi
             )
             Text(explanation, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onContinue, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.continue_label)) }
-                OutlinedButton(onDismiss, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.cancel)) }
+                Button({ leave(onContinue) }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.continue_label)) }
+                OutlinedButton({ leave {} }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(stringResource(R.string.cancel)) }
             }
         }
     }
