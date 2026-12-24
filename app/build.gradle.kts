@@ -15,6 +15,11 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Offers the languages found in res/ in Android's per-app language setting. English is the default.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -45,4 +50,9 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
+}
+
+// TranslationsTest reads these files directly, so a change to them must run it again.
+tasks.withType<Test>().configureEach {
+    inputs.files(fileTree("src") { include("*/res/values*/strings.xml") }).withPathSensitivity(PathSensitivity.RELATIVE)
 }
