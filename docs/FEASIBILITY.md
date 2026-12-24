@@ -100,13 +100,15 @@ reacts to such a stall is not known.
 
 ## LG TV
 
-The owner operated the TV, and the server trace shows what it requested. The phone's screen was off.
+The owner operated the TV. The server trace shows what it requested, with the phone's screen off. The
+TV made seven video requests within 23 s and none in the hour after that.
 
 | Check | Evidence | Verdict |
 | --- | --- | --- |
-| Server found, described, subscribed and browsed | trace | PASS |
-| Local MP4 (H.264, AAC) plays | owner saw it play, trace shows the TV streaming | PASS |
-| Jumps to other positions | trace: ranges from about 37 %, 52 % and 74 % of the file, first byte within 12 ms | PASS for the requests, picture after a jump not yet confirmed |
+| Server found, described, subscribed and browsed | trace. The TV also renewed its subscriptions twice | PASS |
+| TV requests the video and receives data | trace: both test files, 0.6 to 4.7 s and 2.0 to 13.5 MiB per request, each closed by the TV | PASS |
+| Local MP4 (H.264, AAC) plays | the owner reported correct playback, but before the first video request in this trace. The later requests are too short to show sustained playback | INCONCLUSIVE: repeat while tracing |
+| Jumps to other positions | trace: ranges from about 37 %, 52 % and 74 % of the long file, first byte within 12 ms. They may be jumps with the remote or previews made by the TV | INCONCLUSIVE |
 | Pause for 30 s and resume | - | INCONCLUSIVE: not yet confirmed |
 | 10 minutes without interruption | - | INCONCLUSIVE: not yet done |
 | Server disappears after Stop | - | INCONCLUSIVE: not yet done |
