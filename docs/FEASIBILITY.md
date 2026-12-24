@@ -73,6 +73,9 @@ Facts checked in Google's documentation on 2026-12-24:
 - `drive.readonly` is a restricted scope and `drive.file` a non-sensitive one. The page does not say
   that `drive.file` covers files that already are inside a folder chosen in a picker.
 - An External app in Testing allows up to 100 listed users, and their consent expires after 7 days.
+- A project in Personal mode has neither limit, no verification and no warning screen, but only the
+  account that created it can log in, and the type cannot be changed later. The pages read do not say
+  whether restricted scopes such as `drive.readonly` are accepted there.
 - Limits are 1,000,000 units per minute per project and 325,000 per user. A download costs 200 units.
   A 1 TiB daily egress limit is documented as not yet enforced. Paid tiers start in April 2027.
 
@@ -124,7 +127,8 @@ Checked on the phone through its interface, with a second machine playing a movi
 ## LG TV
 
 The owner operated the TV and reported that everything looked fine. The server trace shows what the TV
-requested. The TV ran on an earlier build of the same server, with one shared folder.
+requested. The TV ran on an earlier build of the same server, with one shared folder, except for the
+three rows about the locked phone, Stop and the new interface.
 
 | Check | Evidence | Verdict |
 | --- | --- | --- |
@@ -134,9 +138,11 @@ requested. The TV ran on an earlier build of the same server, with one shared fo
 | Jumps to other positions | new requests at about 10:06 and 12:08 of the movie, first byte within 12 ms. The stream from 10:06 ran to the end of the file in 294 s | PASS |
 | Pause and resume | the pause above, then playback went on with a new request | PASS |
 | Phone changes access point during playback | at least four changes between 2.4 and 5 GHz while the TV kept receiving data | PASS |
-| All of this with the phone's screen off | the screen came on about 2.5 minutes into the long stream, because of a developer setting that keeps it on while charging | INCONCLUSIVE |
+| All of this with the phone's screen off, first try | the screen came on about 2.5 minutes into the long stream, because of a developer setting that keeps it on while charging | INCONCLUSIVE |
+| Playback with the phone locked, new app | the owner reports that it works. How long it ran is not yet read from the app's log | PASS by the owner's report, length unconfirmed |
+| Stop while the TV plays, new app | the owner saw the TV report an unstable connection and leave the video. The message is the TV's own | PASS |
 | Found by the TV with the new interface | trace and screen: "Connected to your TV" within seconds, several times | PASS |
-| Server disappears from the TV after Stop | shown only from a second machine | INCONCLUSIVE: needs one look at the TV |
+| Server disappears from the TV's list after Stop | shown only from a second machine. The owner's report does not mention the list | INCONCLUSIVE |
 | Movie from Google Drive | - | BLOCKED: needs the OAuth client |
 
 Once, playback stopped for a few seconds after a jump. At that moment a simulated second player was
@@ -144,7 +150,8 @@ using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again
 
 ## Open points
 
-1. Ten minutes on the TV with the phone locked, and one look at the TV after Stop.
+1. The length of the TV run with the phone locked, to be read from the app's log, and whether the TV's
+   list still shows the server after Stop.
 2. Google Drive with a real account: needs the OAuth client, then a movie, a shared folder and a
    shortcut to play.
 3. Battery use, which cannot be measured while USB is connected.
