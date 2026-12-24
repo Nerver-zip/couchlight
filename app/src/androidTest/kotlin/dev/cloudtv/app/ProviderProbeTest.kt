@@ -25,18 +25,20 @@ class ProviderProbeTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val args: Bundle = InstrumentationRegistry.getArguments()
-    private val access = AccessStore(context)
+    private val phoneSources = context.app.sources.sources.value.filter { it.provider == context.app.providers.phone.id }
+
+    private fun grantedTree() = Uri.parse(checkNotNull(phoneSources.firstNotNullOfOrNull { it.folder }) { "no folder selected" })
 
     @Test
     fun listGrantedTree() {
         assumeTrue(args.getString("probe") == "list")
-        val tree = checkNotNull(access.folder as? FolderRef.Saf) { "no folder selected" }.tree
+        val tree = grantedTree()
         val documents = SafDocuments(context.contentResolver)
         val start = SystemClock.elapsedRealtime()
         val rootId = DocumentsContract.getTreeDocumentId(tree)
         val listing = documents.children(tree, rootId)
         val report = JSONObject()
-            .put("persisted", access.isPersisted(tree))
+            .put("persisted", context.contentResolver.persistedUriPermissions.any { it.uri == tree })
             .put("listMs", SystemClock.elapsedRealtime() - start)
             .put("loading", listing.loading)
         val items = JSONArray()
@@ -80,8 +82,8 @@ class ProviderProbeTest {
         if (kind == "fixture") {
             return DocumentsContract.buildDocumentUri("${context.packageName}.fixture", index)
         }
-        if (kind == "video") return access.videos[index.toInt()]
-        val tree = checkNotNull(access.folder as? FolderRef.Saf) { "no folder selected" }.tree
+        if (kind == "video") return Uri.parse(phoneSources.flatMap { it.videos }[index.toInt()])
+        val tree = grantedTree()
         val children = SafDocuments(context.contentResolver)
             .children(tree, DocumentsContract.getTreeDocumentId(tree)).entries
         return DocumentsContract.buildDocumentUriUsingTree(tree, children[index.toInt()].id)

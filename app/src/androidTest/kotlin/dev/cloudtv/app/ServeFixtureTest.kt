@@ -7,7 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.cloudtv.core.Library
 import dev.cloudtv.core.MediaServer
-import dev.cloudtv.core.Publication
+import dev.cloudtv.core.SharedRoot
 import java.io.File
 import java.util.UUID
 import org.junit.Assume.assumeTrue
@@ -27,7 +27,7 @@ class ServeFixtureTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val tree = DocumentsContract.buildTreeDocumentUri("${context.packageName}.fixture", FixtureProvider.ROOT)
         val (_, lan) = checkNotNull(WifiLan(context).current()) { "no Wi-Fi" }
-        val library = Library(Publication.Folder(SafSource.folder(context.contentResolver, tree, true), "fixture"), "Fixture", ByteArray(32))
+        val library = Library(listOf(SharedRoot("fixture", "Fixture", SafSource.folder(context.contentResolver, tree, true))), "Fixture", ByteArray(32))
         val server = MediaServer(lan, UUID.randomUUID().toString(), "Fixture", "test", library)
         val lock = context.getSystemService(WifiManager::class.java).createMulticastLock("cloudtv:test").apply { acquire() }
         val done = File(context.filesDir, "serve-done").apply { delete() }

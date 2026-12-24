@@ -2,61 +2,113 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="app_name">Movies on TV</string>
 
-    <string name="choose_folder">Choose folder</string>
-    <string name="choose_video">Choose videos</string>
-    <string name="choose_folder_video">Choose one movie from the folder</string>
-    <string name="whole_folder">Show the whole folder on the network</string>
-    <string name="start">Start</string>
-    <string name="stop">Stop</string>
-    <string name="forget">Forget access</string>
-    <string name="connect_drive">Connect to Google Drive</string>
-    <string name="choose_drive_folder">Where is the folder?</string>
-    <string name="my_drive">My Drive</string>
-    <string name="shared_with_me">Shared with me</string>
-    <string name="use_folder">Use this folder</string>
-    <string name="continue_label">Continue</string>
-    <string name="drive_explanation">Google will ask for permission to see and download your Drive files. It is the smallest permission that can read videos already in a folder. The app only reads: it opens the folders you choose here, changes nothing and sends nothing to any other server.</string>
+    <string name="headline_empty">Where are your movies?</string>
+    <string name="body_empty">Choose a place once. Your TV can then play from it over your Wi-Fi.</string>
+    <string name="headline_ready">Ready when you are</string>
+    <string name="body_ready">Tap Share, then pick up the TV remote.</string>
+    <string name="starting_title">Starting</string>
+    <string name="starting_body">Getting your movies ready.</string>
+    <string name="headline_waiting">Now look at your TV</string>
+    <string name="body_waiting">Open its source list or media player and choose %1$s.</string>
+    <string name="headline_connected">Your TV found this phone</string>
+    <string name="headline_connected_device">A device is connected</string>
+    <string name="body_connected">Choose %1$s on the TV and pick a movie.</string>
+    <string name="body_connected_device">Something on your Wi-Fi is browsing your movies.</string>
+    <string name="playing_on_tv">Playing on your TV</string>
+    <string name="paused_on_tv">Paused on your TV</string>
+    <string name="metered">This Wi-Fi is metered, so watching uses your data plan.</string>
+
+    <string name="share">Share with TV</string>
+    <string name="stop_sharing">Stop sharing</string>
+    <string name="settings">Settings</string>
     <string name="back">Back</string>
+    <string name="undo">Undo</string>
+    <string name="retry">Try again</string>
+    <string name="continue_label">Continue</string>
     <string name="cancel">Cancel</string>
 
-    <string name="source_none">Source: none. Choose a folder or some videos.</string>
-    <string name="source_folder">Source: folder “%1$s” (%2$s access)</string>
-    <string name="source_drive">Source: Google Drive folder “%1$s”</string>
-    <plurals name="source_videos">
-        <item quantity="one">Source: %1$d chosen video (%2$s access)</item>
-        <item quantity="other">Source: %1$d chosen videos (%2$s access)</item>
-    </plurals>
-    <string name="access_persistent">permanent</string>
-    <string name="access_session">this session only, choose again later</string>
-    <string name="access_lost">lost, choose again</string>
+    <string name="sources_title">Shown on the TV</string>
+    <string name="add_source">Add another place</string>
+    <string name="add_source_title">Add a place</string>
+    <string name="remove_source">Remove %1$s</string>
+    <string name="source_removed">%1$s removed</string>
+    <string name="single_videos">Single videos</string>
+    <string name="counting">Looking inside…</string>
+    <string name="empty_folder">No videos here yet</string>
+    <string name="privacy_note">Anyone on this Wi-Fi can open these while sharing is on.</string>
 
-    <string name="visible_nothing">On the TV: nothing selected yet.</string>
-    <string name="visible_folder">On the TV: every video in this folder and its subfolders.</string>
-    <string name="visible_items">On the TV:\n%1$s</string>
-    <string name="visible_unknown">On the TV: the name could not be read right now.</string>
-    <string name="loading">Loading…</string>
+    <string name="provider_phone">This phone</string>
+    <string name="provider_google_drive">Google Drive</string>
+    <string name="add_google_drive">Stream without downloading</string>
+    <string name="add_phone_folder">A folder on this phone</string>
+    <string name="add_phone_folder_detail">Everything inside it, subfolders too</string>
+    <string name="add_phone_videos">Single videos</string>
+    <string name="add_phone_videos_detail">Only the ones you pick</string>
+    <string name="connecting">Connecting…</string>
 
-    <string name="status_off">Sharing is off.</string>
-    <string name="status_starting">Starting…</string>
-    <string name="status_on">Sharing as “%1$s”. On the TV, open the input list or the media app and choose this name.</string>
-    <string name="status_metered">Careful: this Wi-Fi network is metered and the movie will use data.</string>
-    <string name="privacy_note">Any device on this Wi-Fi network can see what is shared, and the stream is not encrypted. Use it only on networks you trust.</string>
+    <string name="google_drive_explanation">Google will ask you to let this app see and download your Drive files. That is the smallest permission that can play movies already in a folder. The app only opens the folder you choose, changes nothing and sends nothing to anyone but your TV.</string>
+    <string name="connect_title">Connect %1$s</string>
+    <string name="my_drive">My Drive</string>
+    <string name="shared_with_me">Shared with me</string>
+    <string name="choose_folder_title">Choose a folder</string>
+    <string name="use_this_folder">Show this folder on the TV</string>
+    <string name="open_a_folder">Open a folder to choose it</string>
+    <string name="no_folders">No folders inside</string>
+    <string name="browse_failed">This folder could not be opened. Check your connection.</string>
+    <string name="cloud_not_connected">Not connected. You can try again any time.</string>
+    <string name="cloud_setup_failed">Google did not accept this app. Check your connection. If it keeps happening, the app still needs its registration with Google.</string>
+    <string name="cloud_disconnected">Disconnected</string>
+    <string name="cloud_disconnected_locally">Removed from this phone. Google could not be reached to end the permission there.</string>
+    <string name="use_cloud_instead">That picker downloads the whole movie first. Connect %1$s instead.</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="not_connected">Not connected</string>
 
-    <string name="error_nothing_selected">Choose what to show on the TV before you start.</string>
-    <string name="error_no_wifi">Connect the phone to the same Wi-Fi as the TV and tap Start.</string>
-    <string name="error_network_changed">The network changed and sharing stopped. Tap Start to use the current network.</string>
-    <string name="error_access_lost">Access to the source was lost. Choose the folder or the video again.</string>
-    <string name="error_downloads_first">This cloud app downloads the whole movie before it can be read, so it cannot be streamed directly. Use “Connect to Google Drive” or choose a video stored on the phone.</string>
-    <string name="error_not_seekable">This video does not support seeking, so it cannot be shared.</string>
-    <string name="error_source">The source could not be read. Check the connection and try again.</string>
-    <string name="drive_not_connected">Google Drive was not connected. If Google rejected the app, the registration described in the README is missing.</string>
-    <string name="error_drive_setup">Google did not authorize this app. Check the connection, Google Play services and the app registration described in the README.</string>
-    <string name="error_server">The server could not be opened on this network. Try again.</string>
+    <string name="settings_name">Name on the TV</string>
+    <string name="settings_name_detail">Used the next time you share.</string>
+    <string name="settings_idle">Stop when nobody is watching</string>
+    <string name="settings_idle_detail">A paused movie counts as not watching.</string>
+    <string name="idle_30">30 min</string>
+    <string name="idle_60">1 hour</string>
+    <string name="idle_180">3 hours</string>
+    <string name="idle_never">Never</string>
+    <string name="settings_accounts">Accounts</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_detail">Opens Android settings</string>
+    <string name="settings_licences">Open-source licences</string>
+    <string name="settings_about_network">Movies go straight from this phone to your TV and are not stored on the way. The connection inside your Wi-Fi is not encrypted, so share only on networks you trust.</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <string name="problem_nothing_title">Nothing to show yet</string>
+    <string name="problem_nothing">Choose a folder or a video first.</string>
+    <string name="problem_no_wifi_title">Not on Wi-Fi</string>
+    <string name="problem_no_wifi">Connect this phone to the same Wi-Fi as your TV, then share again.</string>
+    <string name="problem_network_changed_title">The Wi-Fi changed</string>
+    <string name="problem_network_changed">Sharing stopped to stay on one network. Share again to use this one.</string>
+    <string name="problem_access_lost_title">Access ended</string>
+    <string name="problem_access_lost">Android or the service no longer allows this place. Choose it again.</string>
+    <string name="problem_downloads_first_title">This cannot be streamed</string>
+    <string name="problem_downloads_first">The app behind it downloads whole movies first. Connect the service here instead.</string>
+    <string name="problem_not_seekable_title">This cannot be streamed</string>
+    <string name="problem_not_seekable">The video can only be read from start to end.</string>
+    <string name="problem_source_title">Your movies could not be opened</string>
+    <string name="problem_source">Check the connection and try again.</string>
+    <string name="problem_server_title">Sharing could not start</string>
+    <string name="problem_server">Something on this network got in the way. Try again.</string>
+    <string name="problem_idle_title">Sharing turned itself off</string>
+    <string name="problem_idle">Nobody watched for a while. Share again whenever you like.</string>
 
     <string name="picker_missing">No file picker is available on this device.</string>
-    <string name="folder_empty">No videos here.</string>
-
     <string name="channel_name">Sharing with the TV</string>
-    <string name="notification_title">Sharing with the TV</string>
-    <string name="notification_text">Tap Stop when you are done.</string>
+    <string name="notification_ready">Ready for your TV</string>
+    <string name="notification_ready_text">Choose %1$s on the TV.</string>
+
+    <plurals name="videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
 </resources>

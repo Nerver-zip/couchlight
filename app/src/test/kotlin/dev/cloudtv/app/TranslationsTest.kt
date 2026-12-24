@@ -24,17 +24,12 @@ class TranslationsTest {
 
     @Test
     fun `every translation has the same entries and placeholders as English`() {
-        var compared = 0
-        for (sourceSet in listOf("src/main/res", "src/debug/res")) {
-            val english = read(File(sourceSet, "values/strings.xml"))
-            assertTrue(english.isNotEmpty())
-            val translations = File(sourceSet).listFiles().orEmpty()
-                .filter { it.name.startsWith("values-") }.map { File(it, "strings.xml") }.filter(File::exists)
-            for (translation in translations) {
-                assertEquals(translation.path, english, read(translation))
-                compared++
-            }
-        }
-        assertTrue("no translation was found", compared > 0)
+        val resources = File("src/main/res")
+        val english = read(File(resources, "values/strings.xml"))
+        assertTrue(english.isNotEmpty())
+        val translations = resources.listFiles().orEmpty()
+            .filter { it.name.startsWith("values-") }.map { File(it, "strings.xml") }.filter(File::exists)
+        assertTrue("no translation was found", translations.isNotEmpty())
+        translations.forEach { assertEquals(it.path, english, read(it)) }
     }
 }

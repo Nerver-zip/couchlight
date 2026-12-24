@@ -1,10 +1,13 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
     namespace = "dev.cloudtv.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "dev.cloudtv.bridge"
@@ -22,8 +25,14 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
+    }
+
+    buildFeatures {
+        compose = true
     }
 
     compileOptions {
@@ -36,7 +45,7 @@ android {
         warningsAsErrors = true
         // Raising the target to 37 makes ACCESS_LOCAL_NETWORK mandatory and needs its own test pass.
         disable += "OldTargetApi"
-        // The app deliberately has no androidx.core dependency.
+        // Plain platform calls are clear enough here.
         disable += "UseKtx"
         disable += "ButtonStyle"
         // New library versions must not break a reproducible build.
@@ -47,9 +56,17 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(libs.play.services.auth)
+    implementation(platform(libs.compose.bom))
+    implementation(libs.compose.material3)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle.runtime.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
 
 // TranslationsTest reads these files directly, so a change to them must run it again.
