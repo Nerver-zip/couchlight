@@ -68,6 +68,7 @@ class SsdpServer(
     private val scheduler = Executors.newSingleThreadScheduledExecutor { task ->
         Thread(task, "ssdp-send").apply { isDaemon = true }
     }
+    @Volatile private var started = false
     @Volatile private var stopped = false
 
     @Throws(IOException::class)
@@ -85,6 +86,7 @@ class SsdpServer(
             scheduler.shutdownNow()
             throw e
         }
+        started = true
         thread(name = "ssdp-listen", isDaemon = true) { listen() }
         // Renderers may hold a stale entry from a run that ended without saying goodbye.
         scheduler.execute { messages.byebye().forEach { send(it, group) } }
@@ -97,11 +99,14 @@ class SsdpServer(
         if (stopped) return
         stopped = true
         scheduler.shutdownNow()
-        repeat(2) { messages.byebye().forEach { send(it, group) } }
-        try {
-            listener.leaveGroup(group, lan.networkInterface)
-        } catch (_: IOException) {
-            // The network may already be gone.
+        // Before start the sender is unbound, and the system would choose any interface for it.
+        if (started) {
+            repeat(2) { messages.byebye().forEach { send(it, group) } }
+            try {
+                listener.leaveGroup(group, lan.networkInterface)
+            } catch (_: IOException) {
+                // The network may already be gone.
+            }
         }
         listener.close()
         sender.close()

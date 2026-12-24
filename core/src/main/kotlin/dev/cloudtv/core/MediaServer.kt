@@ -41,7 +41,13 @@ class MediaServer(
     private val ssdp: SsdpServer
 
     init {
-        http.start()
+        try {
+            http.start()
+        } catch (e: IOException) {
+            media.stop()
+            events.stop()
+            throw e
+        }
         ssdp = SsdpServer(lan, SsdpMessages(uuid, "$baseUrl/device.xml", serverName)) {
             onTrace(TraceEvent(TraceEvent.Kind.SEARCH))
         }

@@ -261,6 +261,37 @@ class HttpMediaTest {
         assertEquals(0, lost.get())
     }
 
+    private fun request() = HttpRequest("GET", "/m/ok", emptyMap(), ByteArray(0), loopback.address)
+
+    @Test
+    fun `a reader is released when the body is never written`() {
+        val quick = MediaHandler({ PublishedMedia("s", "d", "video/mp4") { reader } }, BlockCache(), idleReaderMs = 100)
+        val response = quick.handle(request(), "any")
+        Thread.sleep(1_000)
+        assertEquals("a pending response keeps its reader", false, reader.closed)
+        response.body.close()
+        response.body.close()
+        assertTrue(waitUntil { reader.closed })
+        quick.stop()
+    }
+
+    @Test
+    fun `finishing an old version does not release the new one`() {
+        val old = reader
+        val quick = MediaHandler({ PublishedMedia("s", "d", "video/mp4") { reader } }, BlockCache(), idleReaderMs = 100)
+        val first = quick.handle(request(), "any")
+        old.notCurrent = ContentChangedException("edited")
+        val fresh = VirtualReader(500, "v2")
+        reader = fresh
+        val second = quick.handle(request(), "any")
+        first.body.close()
+        Thread.sleep(1_200)
+        assertEquals("still in use by the second request", false, fresh.closed)
+        second.body.close()
+        assertTrue(waitUntil { fresh.closed })
+        quick.stop()
+    }
+
     @Test
     fun `refuses other methods, paths, hosts and oversized input`() {
         assertEquals(405, client().use { it.exchange("DELETE", "/m/ok") }.status)
