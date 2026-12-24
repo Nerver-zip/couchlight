@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -47,7 +48,7 @@ class MainActivity : ComponentActivity() {
                     model = model,
                     version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty(),
                     onShare = ::share,
-                    onPickFolder = { pick(folderPicker, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)) },
+                    onPickFolder = ::pickFolder,
                     onPickVideos = ::pickVideos,
                     onConsent = { consent.launch(IntentSenderRequest.Builder(it).build()) },
                     onLanguage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ::openLanguage else null,
@@ -70,6 +71,16 @@ class MainActivity : ComponentActivity() {
         } else {
             model.startSharing()
         }
+    }
+
+    private fun pickFolder(start: String?) {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+        if (start != null) {
+            val tree = Uri.parse(start)
+            val folder = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, folder)
+        }
+        pick(folderPicker, intent)
     }
 
     private fun pickVideos() = pick(

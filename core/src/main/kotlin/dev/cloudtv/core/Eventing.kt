@@ -7,6 +7,7 @@ import java.net.URI
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.TimeUnit
 
 /**
  * Minimal GENA publisher. UPnP requires it because some state variables are evented.
@@ -23,7 +24,7 @@ class Eventing(
     }
 
     private val subscriptions = LinkedHashMap<String, Subscription>()
-    private val sender = Executors.newSingleThreadExecutor { task -> Thread(task, "gena").apply { isDaemon = true } }
+    private val sender = Executors.newSingleThreadScheduledExecutor { task -> Thread(task, "gena").apply { isDaemon = true } }
 
     fun handle(service: String, request: HttpRequest): HttpResponse {
         val sid = request.header("sid")
@@ -77,11 +78,8 @@ class Eventing(
 
     private fun send(sid: String, subscription: Subscription) {
         try {
-            sender.execute {
-                // The subscriber must see the SUBSCRIBE response before the first event.
-                Thread.sleep(100)
-                notify(sid, subscription)
-            }
+            // The subscriber must see the SUBSCRIBE response before the first event.
+            sender.schedule({ notify(sid, subscription) }, 100, TimeUnit.MILLISECONDS)
         } catch (_: RejectedExecutionException) {
             // Stopping.
         }

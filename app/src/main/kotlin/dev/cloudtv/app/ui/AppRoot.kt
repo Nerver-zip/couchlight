@@ -28,7 +28,7 @@ import dev.cloudtv.app.CloudProvider
 import dev.cloudtv.app.HomeModel
 import dev.cloudtv.app.Message
 import dev.cloudtv.app.R
-import dev.cloudtv.app.SourceRow
+import dev.cloudtv.app.SourceRef
 import dev.cloudtv.app.app
 import kotlinx.coroutines.flow.collectLatest
 
@@ -40,7 +40,8 @@ fun AppRoot(
     model: HomeModel,
     version: String,
     onShare: () -> Unit,
-    onPickFolder: () -> Unit,
+    /** Gets the folder to begin at, when a known one is chosen again. */
+    onPickFolder: (folder: String?) -> Unit,
     onPickVideos: () -> Unit,
     onConsent: (IntentSender) -> Unit,
     onLanguage: (() -> Unit)?,
@@ -58,14 +59,21 @@ fun AppRoot(
     LaunchedEffect(Unit) { model.consents.collect(onConsent) }
 
     fun open(provider: CloudProvider) {
-        adding = false
         if (provider.account == null) explaining = provider.id else model.connect(provider)
     }
 
+    /** Opens the way in to one kind of place, to add one or to repair [broken]. */
+    fun choose(cloud: String?, folder: Boolean, broken: SourceRef? = null) {
+        adding = false
+        model.choosing(broken)
+        val provider = app.providers.clouds.firstOrNull { it.id == cloud }
+        if (provider != null) open(provider) else if (folder) onPickFolder(broken?.folder) else onPickVideos()
+    }
+
     val adds = AddActions(
-        cloud = { id -> app.providers.clouds.firstOrNull { it.id == id }?.let(::open) },
-        phoneFolder = { adding = false; onPickFolder() },
-        phoneVideos = { adding = false; onPickVideos() },
+        cloud = { choose(it, folder = true) },
+        phoneFolder = { choose(null, folder = true) },
+        phoneVideos = { choose(null, folder = false) },
     )
     val clouds = app.providers.clouds.map { optionOf(it, connecting == it) }
     Messages(model, snackbar, ::open)
@@ -93,7 +101,10 @@ fun AppRoot(
                     share, sources, clouds,
                     HomeActions(
                         share = onShare, stop = model::stopSharing, add = { adding = true }, remove = model::remove,
-                        repair = { repair(it, model, adds) }, settings = { settings = true }, sources = adds,
+                        repair = { row ->
+                            if (needsNewChoice(row.problem)) choose(row.ref.provider, row.ref.folder != null, row.ref) else model.retry(row.ref)
+                        },
+                        settings = { settings = true }, sources = adds,
                     ),
                     snackbar,
                 )
@@ -133,15 +144,6 @@ fun AppRoot(
     }
 }
 
-private fun repair(row: SourceRow, model: HomeModel, adds: AddActions) {
-    when {
-        !needsNewChoice(row.problem) -> model.retry(row.ref)
-        row.ref.provider != "phone" -> adds.cloud(row.ref.provider)
-        row.ref.folder != null -> adds.phoneFolder()
-        else -> adds.phoneVideos()
-    }
-}
-
 /** Shows one message at a time. A newer one replaces it, and a removal then becomes final. */
 @Composable
 private fun Messages(model: HomeModel, snackbar: SnackbarHostState, open: (CloudProvider) -> Unit) {
@@ -150,7 +152,10 @@ private fun Messages(model: HomeModel, snackbar: SnackbarHostState, open: (Cloud
     LaunchedEffect(Unit) {
         model.messages.collectLatest { message ->
             when (message) {
-                is Message.Note -> snackbar.showSnackbar(resources.getString(message.text), duration = SnackbarDuration.Long)
+                is Message.Note -> {
+                    val name = message.provider?.let { resources.getString(it.name) }.orEmpty()
+                    snackbar.showSnackbar(resources.getString(message.text, name), duration = SnackbarDuration.Long)
+                }
                 is Message.UseCloud -> {
                     val text = resources.getString(R.string.use_cloud_instead, resources.getString(message.provider.name))
                     val result = snackbar.showSnackbar(text, resources.getString(R.string.connect), duration = SnackbarDuration.Long)

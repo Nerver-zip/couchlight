@@ -39,7 +39,7 @@
 
     <string name="provider_phone">Este telefone</string>
     <string name="provider_google_drive">Google Drive</string>
-    <string name="add_google_drive">Assista sem baixar</string>
+    <string name="add_cloud_detail">Assista sem baixar</string>
     <string name="add_phone_folder">Uma pasta deste telefone</string>
     <string name="add_phone_folder_detail">Tudo que está nela e nas subpastas</string>
     <string name="add_phone_videos">Vídeos avulsos</string>
@@ -56,9 +56,9 @@
     <string name="no_folders">Nenhuma pasta aqui dentro</string>
     <string name="browse_failed">Não foi possível abrir esta pasta. Confira a conexão.</string>
     <string name="cloud_not_connected">Não conectado. Você pode tentar de novo quando quiser.</string>
-    <string name="cloud_setup_failed">O Google não aceitou este app. Confira a conexão. Se continuar, falta registrar o app no Google.</string>
+    <string name="cloud_setup_failed">O %1$s não aceitou este app. Confira a conexão. Se continuar, falta registrar o app lá.</string>
     <string name="cloud_disconnected">Desconectado</string>
-    <string name="cloud_disconnected_locally">Removido deste telefone. Não foi possível falar com o Google para encerrar a permissão lá.</string>
+    <string name="cloud_disconnected_locally">Removido deste telefone. Não foi possível falar com o %1$s para encerrar a permissão lá.</string>
     <string name="use_cloud_instead">Esse seletor baixa o filme inteiro antes. Conecte o %1$s.</string>
     <string name="connect">Conectar</string>
     <string name="disconnect">Desconectar</string>
@@ -80,6 +80,10 @@
     <string name="settings_about_network">Os filmes vão direto deste telefone para a TV e não ficam guardados no caminho. A conexão dentro do seu Wi-Fi não é criptografada, então compartilhe só em redes de confiança.</string>
     <string name="settings_version">Versão %1$s</string>
 
+    <string name="row_access_lost">Acesso encerrado. Toque para renovar.</string>
+    <string name="row_downloads_first">Baixa o filme inteiro antes. Toque para trocar.</string>
+    <string name="row_not_seekable">Só pode ser lido do início ao fim.</string>
+    <string name="row_source">Não abriu. Toque para tentar de novo.</string>
     <string name="problem_nothing_title">Nada para mostrar ainda</string>
     <string name="problem_nothing">Escolha uma pasta ou um vídeo primeiro.</string>
     <string name="problem_no_wifi_title">Sem Wi-Fi</string>
@@ -87,7 +91,7 @@
     <string name="problem_network_changed_title">O Wi-Fi mudou</string>
     <string name="problem_network_changed">O compartilhamento parou para não trocar de rede sozinho. Compartilhe de novo para usar esta.</string>
     <string name="problem_access_lost_title">O acesso acabou</string>
-    <string name="problem_access_lost">O Android ou o serviço não permite mais este lugar. Escolha-o de novo.</string>
+    <string name="problem_access_lost">A permissão para ler seus filmes acabou. Escolha o lugar de novo.</string>
     <string name="problem_downloads_first_title">Isto não pode ser transmitido</string>
     <string name="problem_downloads_first">O app por trás dele baixa o filme inteiro antes. Conecte o serviço por aqui.</string>
     <string name="problem_not_seekable_title">Isto não pode ser transmitido</string>

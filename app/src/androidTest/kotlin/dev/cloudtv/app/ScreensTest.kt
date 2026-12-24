@@ -112,8 +112,18 @@ class ScreensTest {
         compose.setContent { Home(ShareState.Off(), listOf(row), actions) }
         compose.onNodeWithContentDescription(text(R.string.remove_source, "Holiday films")).performClick()
         row = folder.copy(problem = Problem.ACCESS_LOST)
-        compose.onNodeWithText(text(R.string.problem_access_lost)).performClick()
+        compose.onNodeWithText(text(R.string.row_access_lost)).performClick()
         assertEquals(listOf("remove ${folder.ref.id}", "repair ${folder.ref.id}"), taps)
+    }
+
+    @Test
+    fun nothingIsReadyWhenEveryPlaceHasAProblem() {
+        val broken = folder.copy(problem = Problem.ACCESS_LOST)
+        var rows by mutableStateOf(listOf(broken))
+        compose.setContent { Home(ShareState.Off(), rows) }
+        compose.onNodeWithTag("headline").assertTextEquals(text(R.string.problem_access_lost_title))
+        rows = listOf(broken, folder.copy(ref = folder.ref.copy(id = "other")))
+        compose.onNodeWithTag("headline").assertTextEquals(text(R.string.headline_ready))
     }
 
     @Test

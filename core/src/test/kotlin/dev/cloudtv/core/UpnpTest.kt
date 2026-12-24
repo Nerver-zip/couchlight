@@ -242,6 +242,24 @@ class UpnpTest {
     }
 
     @Test
+    fun `stopping right after an event does not crash the process`() {
+        val crashes = CopyOnWriteArrayList<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> crashes += e }
+        try {
+            val eventing = Eventing(loopback) { emptyList() }
+            val subscribe = HttpRequest("SUBSCRIBE", "/", mapOf("nt" to "upnp:event", "callback" to "<http://127.0.0.1:9/>"), ByteArray(0), loopback.address)
+            assertEquals(200, eventing.handle("cds", subscribe).status)
+            Thread.sleep(20)
+            eventing.stop()
+            Thread.sleep(300)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
+        assertEquals(emptyList<Throwable>(), crashes.toList())
+    }
+
+    @Test
     fun `traces carry no names, ids, urls or addresses`() {
         browse("0")
         val token = library.children("0").first { !it.isContainer }.token
