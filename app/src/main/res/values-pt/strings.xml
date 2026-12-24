@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Filmes na TV</string>
 
     <string name="headline_empty">Onde estão seus filmes?</string>
     <string name="body_empty">Escolha um lugar uma vez. Depois a TV toca o que está nele pelo seu Wi-Fi.</string>
@@ -60,11 +59,11 @@
     <string name="cloud_disconnected">Desconectado</string>
     <string name="cloud_disconnected_locally">Removido deste telefone. Não foi possível falar com o %1$s para encerrar a permissão lá.</string>
     <string name="use_cloud_instead">Esse seletor baixa o filme inteiro antes. Conecte o %1$s.</string>
+    <string name="choose_on_phone">Esse lugar baixa o filme inteiro antes. Escolha uma pasta guardada neste telefone.</string>
     <string name="connect">Conectar</string>
     <string name="disconnect">Desconectar</string>
     <string name="not_connected">Não conectado</string>
 
-    <string name="default_tv_name">Filmes do %1$s</string>
     <string name="settings_name">Nome na TV</string>
     <string name="settings_name_detail">Vale a partir do próximo compartilhamento.</string>
     <string name="settings_idle">Parar quando ninguém estiver assistindo</string>

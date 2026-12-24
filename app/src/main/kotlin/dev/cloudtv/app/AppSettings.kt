@@ -1,7 +1,6 @@
 package dev.cloudtv.app
 
 import android.content.Context
-import android.os.Build
 import java.security.SecureRandom
 import java.util.Base64
 import java.util.UUID
@@ -18,9 +17,9 @@ class AppSettings(private val context: Context) {
         identity.all.filterKeys { it.startsWith(ACCOUNT) }.map { (key, value) -> key.removePrefix(ACCOUNT) to value as String }.toMap(),
     )
 
-    val defaultName: String get() = context.getString(R.string.default_tv_name, Build.MODEL)
+    val defaultName: String get() = context.getString(R.string.app_name)
 
-    /** The default is not stored, so it follows the language until the user chooses a name. */
+    /** The name the TV shows. */
     val tvName: String get() = choices.getString(KEY_NAME, null) ?: defaultName
 
     fun setTvName(value: String) {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
-    <string name="app_name">Movies on TV</string>
+    <string name="app_name" translatable="false">Couchlight</string>
 
     <string name="headline_empty">Where are your movies?</string>
     <string name="body_empty">Choose a place once. Your TV can then play from it over your Wi-Fi.</string>
@@ -60,11 +60,11 @@
     <string name="cloud_disconnected">Disconnected</string>
     <string name="cloud_disconnected_locally">Removed from this phone. %1$s could not be reached to end the permission there.</string>
     <string name="use_cloud_instead">That picker downloads the whole movie first. Connect %1$s instead.</string>
+    <string name="choose_on_phone">That place downloads the whole movie first. Choose a folder stored on this phone.</string>
     <string name="connect">Connect</string>
     <string name="disconnect">Disconnect</string>
     <string name="not_connected">Not connected</string>
 
-    <string name="default_tv_name">%1$s movies</string>
     <string name="settings_name">Name on the TV</string>
     <string name="settings_name_detail">Used the next time you share.</string>
     <string name="settings_idle">Stop when nobody is watching</string>

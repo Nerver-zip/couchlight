@@ -1,4 +1,4 @@
-# Movies on TV (cloud-tv-bridge)
+# Couchlight
 
 An Android app that shows movies from a folder on the phone, or from an online drive, in an LG TV's
 own media browser over the home Wi-Fi. No TV app, no external server, no transcoding, no root.
@@ -33,10 +33,11 @@ adb -s SERIAL install -r app/build/outputs/apk/debug/app-debug.apk
 
 Play Protect may ask to send the app to Google for a check. Either answer allows the installation.
 
-On the phone, open **Movies on TV** and then:
+On the phone, open **Couchlight** and then:
 
-1. Choose where the movies are: Google Drive, a folder on the phone, or single videos. More places can
-   be added later, also while sharing. With several places, the TV shows one folder for each.
+1. Choose where the movies are: a folder on the phone, single videos, or Google Drive once it is
+   [registered](#google-drive). More places can be added later, also while sharing. With several
+   places, the TV shows one folder for each.
 2. Tap **Share with TV**. The drawn television tells what happens: a thin line is off, a full test
    card is shared, moving bars are a movie playing. A notification shows the same and can stop it.
 
@@ -60,7 +61,7 @@ To add one, translate `app/src/main/res/values/strings.xml` into `values-<langua
 Phone and TV must be on the same Wi-Fi or router, without guest or AP isolation.
 
 1. Press the input or source button, or open the **Media Player** / **Photo & Video** app.
-2. Choose the name the phone shows, such as **Redmi Note 8 movies**.
+2. Choose **Couchlight**, or the name you gave it in the settings.
 3. Open the movie. Pause, then skip forwards and backwards with the remote.
 
 If the server is missing, wait 10 s and reopen the list, then check that both devices use the same
@@ -90,8 +91,9 @@ belongs to the developer. App users never see it.
    scripts/gradle.sh :app:signingReport
    ```
 
-4. Install the build signed with that certificate and choose **Google Drive**. No client id
-   or secret goes into the code: Google matches the package name and the certificate.
+4. Set `googleDrive=true` in `gradle.properties`, install the build signed with that certificate and
+   choose **Google Drive**. No client id or secret goes into the code: Google matches the package
+   name and the certificate.
 
 The app asks for `drive.readonly`. The narrower `drive.file` is documented only for files opened or
 shared through a picker, not for videos that already are in a chosen folder. `drive.readonly` is a

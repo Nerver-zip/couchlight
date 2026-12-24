@@ -15,6 +15,7 @@ class TranslationsTest {
     private fun read(file: File): Map<String, Set<List<String>>> {
         val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
         val entries = (0 until root.childNodes.length).map(root.childNodes::item).filterIsInstance<Element>()
+            .filter { it.getAttribute("translatable") != "false" }
         return entries.associate { entry ->
             val items = entry.getElementsByTagName("item")
             val texts = if (items.length == 0) listOf(entry.textContent) else (0 until items.length).map { items.item(it).textContent }

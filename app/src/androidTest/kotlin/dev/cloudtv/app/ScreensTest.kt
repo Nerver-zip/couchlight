@@ -144,7 +144,7 @@ class ScreensTest {
         val opened = mutableListOf<String>()
         compose.setContent {
             AppTheme {
-                FolderChooser(path, level, Browser(context.app.providers.clouds.first(), path, level).canChoose, ChooserActions(open = { opened += it.id }))
+                FolderChooser(path, level, Browser(GoogleDriveProvider(context.app.settings, context), path, level).canChoose, ChooserActions(open = { opened += it.id }))
             }
         }
         compose.onNodeWithText(text(R.string.use_this_folder)).assertIsNotEnabled()

@@ -156,10 +156,15 @@ private fun Messages(model: HomeModel, snackbar: SnackbarHostState, open: (Cloud
                     val name = message.provider?.let { resources.getString(it.name) }.orEmpty()
                     snackbar.showSnackbar(resources.getString(message.text, name), duration = SnackbarDuration.Long)
                 }
-                is Message.UseCloud -> {
-                    val text = resources.getString(R.string.use_cloud_instead, resources.getString(message.provider.name))
-                    val result = snackbar.showSnackbar(text, resources.getString(R.string.connect), duration = SnackbarDuration.Long)
-                    if (result == SnackbarResult.ActionPerformed) open(message.provider)
+                is Message.DownloadsFirst -> {
+                    val provider = message.provider
+                    if (provider == null) {
+                        snackbar.showSnackbar(resources.getString(R.string.choose_on_phone), duration = SnackbarDuration.Long)
+                    } else {
+                        val text = resources.getString(R.string.use_cloud_instead, resources.getString(provider.name))
+                        val result = snackbar.showSnackbar(text, resources.getString(R.string.connect), duration = SnackbarDuration.Long)
+                        if (result == SnackbarResult.ActionPerformed) open(provider)
+                    }
                 }
                 is Message.Removed -> {
                     var undone = false

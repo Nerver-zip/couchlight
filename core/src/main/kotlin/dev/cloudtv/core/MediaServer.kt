@@ -27,7 +27,7 @@ class MediaServer(
     onAccessLost: (sourceId: String) -> Unit = {},
 ) {
     private val description = Upnp.deviceDescription(uuid, friendlyName, version)
-    private val serverName = "Android/1.0 UPnP/1.0 CloudTvBridge/$version"
+    private val serverName = "Android/1.0 UPnP/1.0 Couchlight/$version"
     private val cache = BlockCache()
     private val monitor = PlaybackMonitor()
     private val media = MediaHandler(
