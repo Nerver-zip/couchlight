@@ -1,52 +1,79 @@
-# Google Drive
+# Use Google Drive
 
-Drive's entry in Android's file picker downloads each whole movie before the first byte can be read, so
-the app refuses it and uses Drive's official API instead. That needs a Google Cloud project that
-belongs to the developer. App users never see it.
+The app can play movies from your Google Drive without downloading them first. Google allows that only to
+apps it knows, and has to review an app before strangers may use it. So the download on GitHub has no Google
+Drive. Instead, you build your own copy and register it for yourself. It is free, you do it once, and
+nobody else gets access to anything.
 
-## Only for yourself
+## Set it up
 
-Google's [Personal mode](https://support.google.com/cloud/answer/15544987) has no verification, no
-warning screen and no weekly expiry, but only the Google account that creates it can log in. So create it
-with the account that holds the movies. It cannot be changed to another type later. Google does not say
-whether it accepts the Drive permission this app needs, which is a restricted one. If it is refused, use
-the second way.
+**You need** a computer with [JDK 21](https://adoptium.net/temurin/releases/?version=21) and
+[Android Studio](https://developer.android.com/studio), and a USB cable for the phone.
 
-1. Open the [Personal mode page](https://console.cloud.google.com/auth/overview/personal), create a
-   project and choose **Android** as the application type.
-2. Enter the package `dev.cloudtv.bridge` and the SHA-1 of the certificate that signs your build:
+**1. Get the code.** Then open the folder once in Android Studio, which downloads the missing parts of the
+Android SDK.
 
-   ```sh
-   scripts/gradle.sh :app:signingReport                  # a build from this computer
-   apksigner verify --print-certs couchlight-0.1.0.apk   # a release from GitHub
-   ```
+```sh
+git clone https://github.com/Nerver-zip/couchlight.git
+cd couchlight
+```
 
-3. In the same project, enable the
-   [Google Drive API](https://console.cloud.google.com/apis/library/drive.googleapis.com).
-4. Keep `googleDrive=true` in `gradle.properties`, install the build signed with that certificate and
-   choose **Google Drive**. No client id or secret goes into the code: Google matches the package
-   name and the certificate.
+**2. Print the two values Google asks for.** On Windows, write `gradlew` instead of `./gradlew`.
 
-## For a few other people too
+```sh
+./gradlew -q driveSetup
+```
 
-In another project, configure **Google Auth Platform** as External, leave it in Testing, add each address
+**3. Register your copy.** Open Google's
+[Personal mode page](https://console.cloud.google.com/auth/overview/personal) with the Google account that
+holds your movies. Create a project, choose **Android** as the application type, and paste the package name
+and the SHA-1 certificate from step 2.
+
+**4. Allow it to use Drive.** Open the
+[Google Drive API page](https://console.cloud.google.com/apis/library/drive.googleapis.com), check that your
+new project is selected at the top, and press **Enable**.
+
+**5. Install the app.** Turn on [USB debugging](https://developer.android.com/studio/debug/dev-options) on the
+phone, connect it and run:
+
+```sh
+./gradlew installDebug -Psmooth
+```
+
+Open Couchlight, choose **Google Drive**, agree on Google's screen and pick your folder. There is no client id
+or password to copy into the code: Google recognises the app by the two values.
+
+## If it does not work
+
+| What happens | Why |
+| --- | --- |
+| "Google Drive did not accept this app" | The values from step 2 and step 3 differ, step 4 was done in another project, or the phone was offline. Google may need a few minutes after a change. |
+| Another account cannot log in | In Personal mode, only the account that created the project can. See [For other people too](#for-other-people-too). |
+| `SDK location not found` | Open the folder in Android Studio once, or set `ANDROID_HOME`. |
+| `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The download from GitHub is installed. It has a different signature, so uninstall it first. |
+
+## Good to know
+
+- **Keep a copy of the key** that step 2 names. A build from another computer, or with a new key, has to be
+  registered again.
+- Personal mode has no review, no warning screen and no weekly login. It cannot be changed to another type
+  later.
+- A pair of package name and certificate can belong to only one Google project at a time.
+- `googleDrive=false` in `gradle.properties` builds the app without Google Drive.
+
+## For other people too
+
+Create another project, configure **Google Auth Platform** as External and leave it in Testing. Add each address
 under **Audience > Test users**, add the `drive.readonly` scope under **Data Access**, and create the
-Android client under **Clients**. Up to 100 listed users can log in. Each sees a warning and has to agree
-again every seven days.
+Android client under **Clients**. Up to 100 listed people can log in to the APK you give them. According to
+Google, each sees a warning and has to agree again every seven days. This way has not been tried with
+Couchlight.
 
-## Certificates
+Offering Google Drive to everyone requires Google's verification, because the app asks for `drive.readonly`,
+a restricted scope. The narrower `drive.file` is documented only for files opened or shared through a picker, not
+for videos that already are in a chosen folder.
 
-Google knows the app by its package name and certificate, so a build signed with another certificate
-cannot log in until that one is registered too. That goes for every computer that builds the app, and for
-the releases on GitHub, which have a certificate of their own. Create one Android client for each. This has
-not been tried in Personal mode.
+## Why not Android's file picker
 
-An installed app does not have to be updated after a registration. A pair of package name and certificate
-can belong to only one Google project at a time. Set `googleDrive=false` to leave Google Drive out of a
-build that will not be registered.
-
-## The permission
-
-The app asks for `drive.readonly`. The narrower `drive.file` is documented only for files opened or
-shared through a picker, not for videos that already are in a chosen folder. `drive.readonly` is a
-restricted scope, so distributing the app publicly requires Google's verification.
+Drive's entry in the picker downloads each whole movie before the first byte can be read, so the app refuses it
+and uses Drive's official API instead.

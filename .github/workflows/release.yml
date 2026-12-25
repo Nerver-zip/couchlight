@@ -49,14 +49,17 @@ jobs:
         env:
           RELEASE_KEYSTORE: ${{ runner.temp }}/release.keystore
           RELEASE_PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
+          # Nobody but the owner of the key could register this build with Google, so it does not offer Drive.
+          ORG_GRADLE_PROJECT_googleDrive: "false"
         run: scripts/check.sh --host-only
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
-      - name: Verify the signature
+      - name: Verify the APK
         run: |
           cp app/build/outputs/apk/release/app-release.apk "dist/$APK"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "dist/$APK" | tee /dev/stderr | grep -q "certificate SHA-256 digest: $CERTIFICATE"
+          [ "$(unzip -p "dist/$APK" 'classes*.dex' | grep -ac googleapis.com/drive)" = 0 ] || { echo "Google Drive is in the release" >&2; exit 1; }
           cd dist && sha256sum "$APK" | tee "$APK.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

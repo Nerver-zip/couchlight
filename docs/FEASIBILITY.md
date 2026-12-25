@@ -65,7 +65,7 @@ and refuses to open it, which was verified to cause 0 bytes of Drive traffic.
 | Item | Result | Verdict |
 | --- | --- | --- |
 | Range adapter against a hostile mock origin | exact ranges above 4 GiB, ignored or wrong ranges, gzip, redirects, 401 renewal, 403/429/5xx limits, revocation, version change, dropped connection | PASS (mock only) |
-| Google's login from the app | the owner approved it on the phone, and the chosen folder was listed with its 2 videos | PASS |
+| Google's login from the app | the owner approved it on the phone, and the chosen folder was listed with its 2 videos. The owner's project is in Personal mode, so that mode accepts `drive.readonly` | PASS |
 | Real movie of 2.27 GiB, simulated player on the LAN, 2 minutes in real time | first second of video in 2.1 s, after a jump to 80 % in 1.8 s and to 20 % in 2.3 s. 0 stalls at an assumed 3.2 Mb/s | PASS |
 | Data used by that test | 71 MiB from Google for 56 MiB delivered, so 15 MiB of read-ahead over three positions. Nothing more in the 5 s after it closed, until the TV began to read. 0 bytes through the Drive app, free storage unchanged | PASS, no full download |
 
@@ -76,7 +76,7 @@ Facts checked in Google's documentation on 2026-12-24:
 - An External app in Testing allows up to 100 listed users, and their consent expires after 7 days.
 - A project in Personal mode has neither limit, no verification and no warning screen, but only the
   account that created it can log in, and the type cannot be changed later. The pages read do not say
-  whether restricted scopes such as `drive.readonly` are accepted there.
+  whether restricted scopes such as `drive.readonly` are accepted there. The login above shows that they are.
 - Limits are 1,000,000 units per minute per project and 325,000 per user. A download costs 200 units.
   A 1 TiB daily egress limit is documented as not yet enforced. Paid tiers start in April 2027.
 
