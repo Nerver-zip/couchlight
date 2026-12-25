@@ -9,7 +9,7 @@ No TV app, no cable, no waiting for a download.
 
 [![Checks](https://github.com/Nerver-zip/couchlight/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nerver-zip/couchlight/actions/workflows/ci.yml)
 
-[Download](https://github.com/Nerver-zip/couchlight/releases/latest) · [How to use it](#how-to-use-it) · [Development](docs/DEVELOPMENT.md)
+[Download](https://github.com/Nerver-zip/couchlight/releases/latest) · [How to use it](#how-to-use-it) · [Google Drive](#google-drive) · [Development](docs/DEVELOPMENT.md)
 
 <table>
 <tr>
@@ -35,15 +35,19 @@ No TV app, no cable, no waiting for a download.
 Couchlight makes your phone appear in the TV's own media browser. The TV asks for a movie, and the phone
 passes it along while it plays.
 
-- **Starts right away.** Movies stream as you watch, also from Google Drive. Nothing is stored on the phone.
+- **Starts right away.** Movies stream as you watch, also from Google Drive. Nothing is downloaded first.
 - **Works like any player.** Pause and jump with the TV remote.
 - **Leaves your phone alone.** Playback goes on while it is locked.
-- **Several places at once.** Share folders from the phone and from Google Drive together.
+- **Several places at once.** Share several folders together, from the phone and from Google Drive.
 - **Turns itself off** when nobody watches or the phone leaves the Wi-Fi.
 
 ## Install
 
 You need a phone with Android 8 or later and an LG TV on the same Wi-Fi.
+
+> [!IMPORTANT]
+> The download plays folders and videos that are on your phone. For movies in **Google Drive**, you
+> [build your own copy](#google-drive) instead, in five steps.
 
 1. On the phone, download the APK from the [latest release](https://github.com/Nerver-zip/couchlight/releases/latest).
 2. Open it. Android asks once whether your browser may install apps.
@@ -72,14 +76,22 @@ the name the TV shows and how long sharing waits when nobody is watching.
 | --- | --- |
 | The TV does not list Couchlight | Wait 10 seconds and open the list again. Check that both use the same Wi-Fi, and not a guest network. |
 | A movie is listed but does not play | The TV plays the file as it is. MP4 with H.264 video and AAC audio is a safe choice. |
-| Google Drive does not accept the app | See below. |
+| Google Drive is missing | The download has none. [Build your own copy](#google-drive). |
+| Google Drive does not accept the app | See [the guide](docs/GOOGLE_DRIVE.md#if-it-does-not-work). |
 
 ## Google Drive
 
-Google only lets registered accounts use the app until it has reviewed it, so Google Drive in a downloaded
-release works for people the developer has added. Folders and videos on the phone work for everyone.
+Google has to review an app before strangers may open their Drive with it. Until then, everybody registers
+their own copy, so **the download has no Google Drive**. To get it, build the app yourself once. It is free
+and takes five steps:
 
-If you build the app yourself, you can [register your own copy](docs/GOOGLE_DRIVE.md) for free.
+1. Get the code.
+2. Run `./gradlew -q driveSetup`, which prints two values.
+3. Paste them into Google's page for personal apps.
+4. Press **Enable** on the Google Drive API page.
+5. Connect the phone and run `./gradlew installDebug -Psmooth`.
+
+**[The guide](docs/GOOGLE_DRIVE.md)** has the links and explains each step.
 
 ## Privacy
 

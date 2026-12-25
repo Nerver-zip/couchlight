@@ -88,7 +88,7 @@ screens:
    ```
 
 The release workflow builds and signs the APK, checks its certificate, opens it on Android 8 and 14 and then
-publishes it with its checksum. To try all of that without publishing, start it by hand on the
+publishes it with its checksum. Releases are built without [Google Drive](GOOGLE_DRIVE.md). To try all of that without publishing, start it by hand on the
 Actions page.
 
 The signing key is not in the repository. GitHub holds it in the secrets `RELEASE_KEYSTORE_BASE64` and

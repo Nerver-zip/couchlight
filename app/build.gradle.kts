@@ -1,3 +1,6 @@
+import java.security.KeyStore
+import java.security.MessageDigest
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -16,7 +19,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // Google refuses the login of an app it does not know, so Drive is offered only once it is registered.
+        // Google refuses the login of an app it does not know, so Drive is only for builds that their owner registered.
         buildConfigField("boolean", "GOOGLE_DRIVE", providers.gradleProperty("googleDrive").getOrElse("false"))
     }
 
@@ -95,4 +98,39 @@ dependencies {
 // TranslationsTest reads these files directly, so a change to them must run it again.
 tasks.withType<Test>().configureEach {
     inputs.files(fileTree("src") { include("*/res/values*/strings.xml") }).withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
+/** Prints what Google asks for to let builds from this computer use Google Drive. */
+abstract class DriveSetup : DefaultTask() {
+    @get:InputFile
+    abstract val keystore: RegularFileProperty
+
+    @get:Input
+    abstract val packageName: Property<String>
+
+    @TaskAction
+    fun show() {
+        // Android's tools give every debug key this alias and password.
+        val key = KeyStore.getInstance(keystore.get().asFile, "android".toCharArray()).getCertificate("androiddebugkey")
+        val sha1 = MessageDigest.getInstance("SHA-1").digest(key.encoded).joinToString(":") { "%02X".format(it) }
+        println(
+            """
+            Google asks for these two (docs/GOOGLE_DRIVE.md explains where):
+
+              Package name             ${packageName.get()}
+              SHA-1 certificate        $sha1
+
+            They belong to this computer's key, ${keystore.get().asFile}
+            Keep a copy of that file. With another key, Google Drive has to be set up again.
+            """.trimIndent(),
+        )
+    }
+}
+
+tasks.register<DriveSetup>("driveSetup") {
+    description = "Prints what Google asks for to let builds from this computer use Google Drive."
+    group = "help"
+    dependsOn("validateSigningDebug") // Creates the key when there is none.
+    keystore = layout.file(provider { android.signingConfigs.getByName("debug").storeFile })
+    packageName = android.defaultConfig.applicationId
 }

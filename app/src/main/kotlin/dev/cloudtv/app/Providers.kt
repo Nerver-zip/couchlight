@@ -71,7 +71,7 @@ abstract class CloudProvider : SourceProvider {
 class Providers(context: Context) {
     val phone = PhoneProvider(context)
     val clouds: List<CloudProvider> =
-        listOfNotNull(GoogleDriveProvider(context.app.settings, context).takeIf { BuildConfig.GOOGLE_DRIVE })
+        if (BuildConfig.GOOGLE_DRIVE) listOf(GoogleDriveProvider(context.app.settings, context)) else emptyList()
     private val all = clouds + phone
 
     operator fun get(id: String): SourceProvider? = all.firstOrNull { it.id == id }
