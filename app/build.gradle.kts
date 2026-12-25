@@ -25,6 +25,15 @@ android {
         generateLocaleConfig = true
     }
 
+    // The release key is not in the repository. Without it, a release is built but stays unsigned.
+    val releaseKeystore = providers.environmentVariable("RELEASE_KEYSTORE").orNull
+    if (!releaseKeystore.isNullOrEmpty()) signingConfigs.create("release") {
+        storeFile = file(releaseKeystore)
+        storePassword = providers.environmentVariable("RELEASE_PASSWORD").get()
+        keyAlias = "couchlight"
+        keyPassword = storePassword
+    }
+
     buildTypes {
         debug {
             // Android interprets debuggable apps, which makes every animation stutter. Build with
@@ -37,6 +46,7 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
