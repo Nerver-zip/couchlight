@@ -316,7 +316,12 @@ class HttpMediaTest {
         handler.stop()
         assertTrue(waitUntil { reader.closed && reader.openStreams.get() == 0 })
         assertThrows(IOException::class.java) { while (true) if (client.readBody(1 shl 20).isEmpty()) throw IOException("closed") }
-        assertThrows(IOException::class.java) { RawClient(port) }
+        // The system frees the port once the waiting thread wakes up. Until then a client may connect, but gets no answer.
+        assertTrue(waitUntil {
+            val late = try { RawClient(port) } catch (_: IOException) { return@waitUntil true }
+            late.use { assertThrows(IOException::class.java) { it.send("GET", "/m/ok"); it.readHead() } }
+            false
+        })
         assertNotEquals(0, port)
     }
 }
