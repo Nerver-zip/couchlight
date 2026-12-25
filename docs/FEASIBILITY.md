@@ -119,6 +119,8 @@ Checked on the phone through its interface, with a second machine playing a movi
 | Stop | server not discoverable, notification gone | PASS |
 | Permission of a removed place | given back once Undo has expired | PASS |
 | Wi-Fi switched off while a movie streams | sharing ended within about a second, no service, lock or notification left, and it stayed off when the Wi-Fi came back | PASS. The message told people to use a network that was gone, and was reworded |
+| Release 0.1.0 from GitHub | checksum, signature and contents of the published APK verified. It opens on emulators with Android 8 and 14 and stays open | PASS |
+| Device tests on an emulator with Android 14, on GitHub | all passed | PASS |
 | Optimised code, shrunk like a release, build with `-Psmooth` | starts, shares, is found by the TV, 14 of 14 network checks, no crash | PASS |
 | Animations turned off in Android | screen tests pass and the picture stands still | PASS |
 | Light and dark theme, 130 % text, Portuguese | screenshots reviewed | PASS |
@@ -172,6 +174,6 @@ than everything the app received since the phone started.
 
 1. In Google Drive: a shortcut to a shared folder.
 2. Battery use over a whole movie.
-3. The release APK itself is unsigned and was only built and audited. The same optimised code ran on
-   the phone with the debug signature.
+3. The signed release was opened on emulators with Android 8 and 14, but has not played on a TV. The same
+   optimised code did, in a build with the debug signature.
 4. TalkBack in Drive's folder chooser, and a listener's judgement of what it says.
