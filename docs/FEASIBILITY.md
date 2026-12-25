@@ -12,7 +12,7 @@ git-ignored `.private/` directory.
 | Drive app | 2.26.502.0 |
 | Play services | 26.49.34 |
 | Network | Unmetered 2.4 GHz Wi-Fi, about 120-150 Mb/s link rate |
-| Power | USB connected, so battery drain is not measurable |
+| Power | USB connected, except for the owner's own use, see Battery |
 | Free storage at start | about 13 GiB |
 
 ## Provider matrix
@@ -22,8 +22,8 @@ git-ignored `.private/` directory.
 | Drive, own folder under My Drive | yes | yes | yes (disabled on Drive's virtual roots and on My Drive itself) | yes | yes, 2 of 2 with MIME, exact size and modified time, 90 ms | yes, read-only and persisted | PASS for access, FAIL for playback (see bounded reads) |
 | Local folder on the phone (baseline) | yes | yes, including a nested folder with a non-ASCII name | yes | yes | yes | yes | PASS |
 | Drive, individual video via `ACTION_OPEN_DOCUMENT` | n/a | yes | yes | yes | metadata yes | yes | PASS for access, FAIL for playback |
-| Drive, folder shared by another account | "Shared with me" is listed | not tested | not tested | - | - | - | BLOCKED: no designated fixture |
-| Drive, shortcut to a shared folder | not tested | not tested | not tested | - | - | - | BLOCKED: no designated fixture |
+| Drive, folder shared by another account | "Shared with me" is listed | not tested | not tested | - | - | - | Not tested on this route, which is refused for playback. It works through the Drive API, see LG TV |
+| Drive, shortcut to a shared folder | not tested | not tested | not tested | - | - | - | Not tested |
 | Drive, Workspace shared drives | listed for one account | not tested | not tested | - | - | - | Out of scope today |
 
 This Drive version does support `ACTION_OPEN_DOCUMENT_TREE`, which older reports deny.
@@ -85,8 +85,8 @@ Facts checked in Google's documentation on 2026-12-24:
 | Check | Environment | Result | Verdict |
 | --- | --- | --- | --- |
 | Core tests | JVM | 72 tests, including a second provider that works differently from Drive. Injected faults in offsets, reaping, release and shutdown were caught | PASS |
-| Device tests | phone | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface, a spoken name and a finger-sized target for everything that can be tapped | PASS, 19 tests |
-| Discovery, descriptions, browsing, HEAD, ranges, 416, overlap, disconnects | second machine on the LAN | 37 of 37 on the fixture, 36 of 36 on a real MP4 | PASS |
+| Device tests | phone, Google Drive switched on | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface, a spoken name and a finger-sized target for everything that can be tapped | PASS, 19 tests |
+| Discovery, descriptions, browsing, HEAD, ranges, 416, overlap, disconnects | second machine on the LAN | 37 of 37 on the fixture, repeated with Google Drive switched on, and 36 of 36 on a real MP4 | PASS |
 | Independent player | `ffmpeg` on the second machine | frames at 0, 20, 50 and 80 % equal those of the original file | PASS |
 | Stop during playback | LAN | stream cut, old URL dead, server undiscoverable, no service or multicast lock left | PASS |
 | Clean restart | LAN | new URLs work, old ones stay dead | PASS |
@@ -129,7 +129,7 @@ Checked on the phone through its interface, with a second machine playing a movi
 
 The owner operated the TV and reported that everything looked fine. The server trace shows what the TV
 requested. The TV ran on an earlier build of the same server, with one shared folder, except for the
-rows about the locked phone, Stop, the new interface and Google Drive.
+rows about the locked phone, Stop, the new interface, Google Drive and shared folders.
 
 | Check | Evidence | Verdict |
 | --- | --- | --- |
@@ -146,14 +146,30 @@ rows about the locked phone, Stop, the new interface and Google Drive.
 | Server disappears from the TV's list after Stop | seen by the owner | PASS |
 | Movie from Google Drive | the owner saw it playing. The app showed "Playing on your TV". Two to three Mb/s arrived from Google while it played, and none of it through the Drive app | PASS |
 | Ten minutes with the phone locked, movie from Google Drive | Android's events: locked with the screen off from 20:28:49 to 20:39:12, 10 min 23 s. Each 10 s sample in that time brought data, 161 MiB in total. The owner found the movie still playing | PASS |
+| One unbroken stream from Google Drive | trace: a single request that the TV kept open for 19 min 6 s, 258 MiB, with the ten locked minutes inside it | PASS |
+| Jumps in a movie from Google Drive | trace of the owner's second evening: ten jumps in five minutes, first byte after 1.1 to 1.4 s, back to the start after 0.8 s. One more was dropped by the TV after 1.2 s, before its first byte | PASS |
+| Data used by that evening | 397 MiB received by the app for 353 MiB sent to the TV, so about 12 % for read-ahead and protocol | PASS, no full download |
+| Folder shared by someone else in Google Drive | the owner reported that shared folders work. The trace shows the TV playing 25 s of a 192 MiB video that is in neither of the other two places, first byte after 0.8 s as usual for Drive | PASS, reported by the owner |
 
 Once, playback stopped for a few seconds after a jump. At that moment a simulated second player was
 using the same Wi-Fi, and the TV still received 5-10 Mb/s. It was not seen again without it.
 
+## Battery
+
+Android's own history, read without resetting it, while the phone was off USB.
+
+| Situation | Result | Verdict |
+| --- | --- | --- |
+| Sharing on, nobody watching, screen off for 28 min 30 s | the level stayed at 47 % | PASS, under 1 % |
+| A whole movie | only about five minutes were played on battery, with the screen partly on | INCONCLUSIVE |
+
+Android's power estimate for the app is not used, because it rests on a traffic figure that is higher
+than everything the app received since the phone started.
+
 ## Open points
 
-1. In Google Drive: a folder shared by another account, and a shortcut to one.
-2. Battery use, which cannot be measured while USB is connected.
+1. In Google Drive: a shortcut to a shared folder.
+2. Battery use over a whole movie.
 3. The release APK itself is unsigned and was only built and audited. The same optimised code ran on
    the phone with the debug signature.
 4. TalkBack itself was not operated. The tests check what it is given to say.
