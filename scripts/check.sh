@@ -34,7 +34,8 @@ release=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
 if grep -qE 'FixtureProvider|debuggable="true"|RECEIVE_BOOT|MANAGE_EXTERNAL|READ_EXTERNAL|READ_MEDIA|IGNORE_BATTERY' "$manifest"; then
   echo "FAIL: unexpected entry in the release manifest"; exit 1
 fi
-if unzip -p "$release" 'classes*.dex' | grep -aqE 'dev/cloudtv/app/(FixtureProvider|Probe)|trace\.jsonl'; then
+# Counts instead of using -q: grep would stop at the first match, which pipefail reports as a failed search.
+if [ "$(unzip -p "$release" 'classes*.dex' | grep -acE 'dev/cloudtv/app/(FixtureProvider|Probe)|trace\.jsonl')" != 0 ]; then
   echo "FAIL: debug code in the release APK"; exit 1
 fi
 echo "PASS"
