@@ -118,5 +118,7 @@ scripts/check.sh --host-only           # lint, unit tests and the release audit
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) covers the layout of the code, the checks, releases, translations and how to
 add a provider such as Dropbox or OneDrive.
 
-The licences of the libraries and the typeface are listed [there](docs/DEVELOPMENT.md#dependencies) and in
-the app's settings. Couchlight itself has no licence yet, so all rights are reserved.
+## Licence
+
+Couchlight is released under the [MIT licence](LICENSE). The libraries and the typeface have their own, listed
+[here](docs/DEVELOPMENT.md#dependencies) and in the app's settings.
