@@ -1,0 +1,110 @@
+<div align="center">
+
+<img src="docs/images/icon.svg" width="96" alt="">
+
+# Couchlight
+
+**Your movies, from your phone or Google Drive, on your LG TV.**<br>
+No TV app, no cable, no waiting for a download.
+
+[![Checks](https://github.com/Nerver-zip/couchlight/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nerver-zip/couchlight/actions/workflows/ci.yml)
+
+[Download](https://github.com/Nerver-zip/couchlight/releases/latest) · [How to use it](#how-to-use-it) · [Development](docs/DEVELOPMENT.md)
+
+<table>
+<tr>
+<td align="center" width="33%">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/choose-dark.png"><img src="docs/images/choose-light.png" width="250" alt="First screen. It asks where your movies are and offers Google Drive, a folder on the phone and single videos."></picture>
+</td>
+<td align="center" width="33%">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/share-dark.png"><img src="docs/images/share-light.png" width="250" alt="Sharing. The app says to open the source list on the TV and choose Couchlight."></picture>
+</td>
+<td align="center" width="33%">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/watch-dark.png"><img src="docs/images/watch-light.png" width="250" alt="Playing. The app shows the name of the movie on the TV and a button to stop sharing."></picture>
+</td>
+</tr>
+<tr>
+<td align="center"><b>Choose</b><br>where your movies are</td>
+<td align="center"><b>Share</b><br>with one tap</td>
+<td align="center"><b>Watch</b><br>with the TV remote</td>
+</tr>
+</table>
+
+</div>
+
+Couchlight makes your phone appear in the TV's own media browser. The TV asks for a movie, and the phone
+passes it along while it plays.
+
+- **Starts right away.** Movies stream as you watch, also from Google Drive. Nothing is stored on the phone.
+- **Works like any player.** Pause and jump with the TV remote.
+- **Leaves your phone alone.** Playback goes on while it is locked.
+- **Several places at once.** Share folders from the phone and from Google Drive together.
+- **Turns itself off** when nobody watches or the phone leaves the Wi-Fi.
+
+## Install
+
+You need a phone with Android 8 or later and an LG TV on the same Wi-Fi.
+
+1. On the phone, download the APK from the [latest release](https://github.com/Nerver-zip/couchlight/releases/latest).
+2. Open it. Android asks once whether your browser may install apps.
+
+Each release comes with a SHA-256 checksum. To check who signed it, run
+`apksigner verify --print-certs` on the APK. The certificate's SHA-256 is always:
+
+```
+070d3d560ae7adfd88559671a2581503f48cdfc1dec86d879de92b96bcb21e9a
+```
+
+## How to use it
+
+**On the phone**, choose where your movies are and tap **Share with TV**. The drawn television shows what
+is happening: a thin line is off, a test card is shared, and moving bars are a movie playing.
+
+**On the TV**, press the input or source button, or open the **Media Player** or **Photo & Video** app.
+Choose **Couchlight** and open a movie.
+
+Tap **Stop sharing** in the app or in its notification when you are done. In the settings you can change
+the name the TV shows and how long sharing waits when nobody is watching.
+
+### If something does not work
+
+| What happens | What to try |
+| --- | --- |
+| The TV does not list Couchlight | Wait 10 seconds and open the list again. Check that both use the same Wi-Fi, and not a guest network. |
+| A movie is listed but does not play | The TV plays the file as it is. MP4 with H.264 video and AAC audio is a safe choice. |
+| Google Drive does not accept the app | See below. |
+
+## Google Drive
+
+Google only lets registered accounts use the app until it has reviewed it, so Google Drive in a downloaded
+release works for people the developer has added. Folders and videos on the phone work for everyone.
+
+If you build the app yourself, you can [register your own copy](docs/GOOGLE_DRIVE.md) for free.
+
+## Privacy
+
+- Movies go straight from the phone to the TV. There is no server in between, no account with Couchlight and
+  no tracking.
+- In Google Drive, the app lists folders so that you can choose one, plays only from that one and never
+  changes anything. The TV never receives your Google login.
+- While you share, anyone on the same Wi-Fi can open the movies, and that connection is not encrypted. Share
+  only on networks you trust. Sharing never starts by itself.
+
+## Status
+
+Tested with one LG TV and a phone with Android 16. Other TVs that can browse media servers (DLNA) may work,
+but have not been tried. [The test record](docs/FEASIBILITY.md) lists every check, with its result and what is
+still open.
+
+## Development
+
+```sh
+scripts/gradle.sh :app:assembleDebug   # build
+scripts/check.sh --host-only           # lint, unit tests and the release audit
+```
+
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) covers the layout of the code, the checks, releases, translations and how to
+add a provider such as Dropbox or OneDrive.
+
+The licences of the libraries and the typeface are listed [there](docs/DEVELOPMENT.md#dependencies) and in
+the app's settings. Couchlight itself has no licence yet, so all rights are reserved.

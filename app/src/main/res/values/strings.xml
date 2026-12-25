@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="app_name" translatable="false">Couchlight</string>
+
+    <string name="headline_empty">Where are your movies?</string>
+    <string name="body_empty">Choose a place once. Your TV can then play from it over your Wi-Fi.</string>
+    <string name="headline_ready">Ready when you are</string>
+    <string name="body_ready">Tap Share, then pick up the TV remote.</string>
+    <string name="starting_title">Starting</string>
+    <string name="starting_body">Getting your movies ready.</string>
+    <string name="headline_waiting">Now look at your TV</string>
+    <string name="body_waiting">Open its source list or media player and choose %1$s.</string>
+    <string name="headline_connected">Connected to your TV</string>
+    <string name="headline_connected_device">A device is connected</string>
+    <string name="body_connected">Choose %1$s on the TV and pick a movie.</string>
+    <string name="body_connected_device">Something on your Wi-Fi is browsing your movies.</string>
+    <string name="playing_on_tv">Playing on your TV</string>
+    <string name="paused_on_tv">Paused on your TV</string>
+    <string name="metered">This Wi-Fi is metered, so watching uses your data plan.</string>
+
+    <string name="share">Share with TV</string>
+    <string name="stop_sharing">Stop sharing</string>
+    <string name="settings">Settings</string>
+    <string name="back">Back</string>
+    <string name="undo">Undo</string>
+    <string name="retry">Try again</string>
+    <string name="continue_label">Continue</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="sources_title">Shown on the TV</string>
+    <string name="add_source">Add another place</string>
+    <string name="add_source_title">Add a place</string>
+    <string name="remove_source">Remove %1$s</string>
+    <string name="source_removed">%1$s removed</string>
+    <string name="single_videos">Single videos</string>
+    <string name="counting">Looking inside…</string>
+    <string name="empty_folder">No videos here yet</string>
+    <string name="privacy_note">Anyone on this Wi-Fi can watch while you share.</string>
+
+    <string name="provider_phone">This phone</string>
+    <string name="provider_google_drive">Google Drive</string>
+    <string name="add_cloud_detail">Stream without downloading</string>
+    <string name="add_phone_folder">A folder on this phone</string>
+    <string name="add_phone_folder_detail">Everything inside it, subfolders too</string>
+    <string name="add_phone_videos">Single videos</string>
+    <string name="add_phone_videos_detail">Only the ones you pick</string>
+    <string name="connecting">Connecting…</string>
+
+    <string name="google_drive_explanation">Google will ask you to let this app see and download your Drive files. That is the smallest permission that can play movies already in a folder. The app lists your folders so you can choose one, plays only from that one and never changes anything.</string>
+    <string name="connect_title">Connect %1$s</string>
+    <string name="my_drive">My Drive</string>
+    <string name="shared_with_me">Shared with me</string>
+    <string name="choose_folder_title">Choose a folder</string>
+    <string name="use_this_folder">Show this folder on the TV</string>
+    <string name="open_a_folder">Open a folder to choose it</string>
+    <string name="no_folders">No folders inside</string>
+    <string name="browse_failed">This folder could not be opened. Check your connection.</string>
+    <string name="cloud_not_connected">Not connected. You can try again any time.</string>
+    <string name="cloud_setup_failed">%1$s did not accept this app. Check your connection. If it keeps happening, the app still has to be registered there.</string>
+    <string name="cloud_disconnected">Disconnected</string>
+    <string name="cloud_disconnected_locally">Removed from this phone. %1$s could not be reached to end the permission there.</string>
+    <string name="use_cloud_instead">That picker downloads the whole movie first. Connect %1$s instead.</string>
+    <string name="choose_on_phone">That place downloads the whole movie first. Choose a folder stored on this phone.</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="not_connected">Not connected</string>
+
+    <string name="settings_name">Name on the TV</string>
+    <string name="settings_name_detail">Used the next time you share.</string>
+    <string name="settings_idle">Stop when nobody is watching</string>
+    <string name="settings_idle_detail">A paused movie counts as not watching.</string>
+    <string name="idle_30">30 min</string>
+    <string name="idle_60">1 hour</string>
+    <string name="idle_180">3 hours</string>
+    <string name="idle_never">Never</string>
+    <string name="settings_accounts">Accounts</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_detail">Opens Android settings</string>
+    <string name="settings_licences">Open-source licences</string>
+    <string name="settings_about_network">Movies go straight from this phone to your TV and are not stored on the way. The connection inside your Wi-Fi is not encrypted, so share only on networks you trust.</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <string name="row_access_lost">Access ended. Tap to renew it.</string>
+    <string name="row_downloads_first">Downloads whole movies first. Tap to replace.</string>
+    <string name="row_not_seekable">Can only be read from start to end.</string>
+    <string name="row_source">Could not be opened. Tap to try again.</string>
+    <string name="problem_nothing_title">Nothing to show yet</string>
+    <string name="problem_nothing">Choose a folder or a video first.</string>
+    <string name="problem_no_wifi_title">Not on Wi-Fi</string>
+    <string name="problem_no_wifi">Connect this phone to the same Wi-Fi as your TV, then share again.</string>
+    <string name="problem_network_changed_title">The Wi-Fi changed</string>
+    <string name="problem_network_changed">Sharing stopped. Check that this phone is on the same Wi-Fi as your TV, then share again.</string>
+    <string name="problem_access_lost_title">Access ended</string>
+    <string name="problem_access_lost">The permission to read your movies is gone. Choose the place again.</string>
+    <string name="problem_downloads_first_title">This cannot be streamed</string>
+    <string name="problem_downloads_first">The app behind it downloads whole movies first. Connect the service here instead.</string>
+    <string name="problem_not_seekable_title">This cannot be streamed</string>
+    <string name="problem_not_seekable">The video can only be read from start to end.</string>
+    <string name="problem_source_title">Your movies could not be opened</string>
+    <string name="problem_source">Check the connection and try again.</string>
+    <string name="problem_server_title">Sharing could not start</string>
+    <string name="problem_server">Something on this network got in the way. Try again.</string>
+    <string name="problem_idle_title">Sharing turned itself off</string>
+    <string name="problem_idle">Nobody watched for a while. Share again whenever you like.</string>
+
+    <string name="picker_missing">No file picker is available on this device.</string>
+    <string name="channel_name">Sharing with the TV</string>
+    <string name="notification_ready">Ready for your TV</string>
+    <string name="notification_ready_text">Choose %1$s on the TV.</string>
+
+    <plurals name="videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="folders">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
+</resources>
