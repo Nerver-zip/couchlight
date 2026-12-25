@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -38,7 +39,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -86,9 +89,12 @@ fun SettingsScreen(
         ) {
             NameField(name, defaultName, actions.name)
             Section(R.string.settings_idle) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     IdleChoices.forEach { (minutes, label) ->
-                        FilterChip(idleMinutes == minutes, { actions.idle(minutes) }, { Text(stringResource(label)) })
+                        FilterChip(
+                            idleMinutes == minutes, { actions.idle(minutes) }, { Text(stringResource(label)) },
+                            Modifier.semantics { role = Role.RadioButton },
+                        )
                     }
                 }
                 Quiet(R.string.settings_idle_detail)
@@ -98,7 +104,7 @@ fun SettingsScreen(
                     accounts.forEachIndexed { index, account ->
                         GroupRow(
                             account.icon, stringResource(account.name), account.address ?: stringResource(R.string.not_connected),
-                            groupShape(index, accounts.size),
+                            groupShape(index, accounts.size), detailOnOneLine = true,
                         ) {
                             if (account.address != null) TextButton({ actions.disconnect(account.id) }) { Text(stringResource(R.string.disconnect)) }
                         }

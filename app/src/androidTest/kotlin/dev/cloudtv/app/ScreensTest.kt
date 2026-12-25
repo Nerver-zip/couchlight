@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -182,6 +183,20 @@ class ScreensTest {
             compose.waitForIdle()
             assertEveryTargetIsNamedAndLargeEnough(screen)
         }
+    }
+
+    /** A screen reader reads a node at a time. In two nodes, the button of the row comes between the name and its details. */
+    @Test
+    fun aRowIsReadInOnePiece() {
+        val account = AccountRow("google-drive", R.string.provider_google_drive, R.drawable.ic_cloud, "someone")
+        var settings by mutableStateOf(false)
+        compose.setContent {
+            if (settings) AppTheme { SettingsScreen("Living room", "Phone", 60, listOf(account), "1", SettingsActions()) }
+            else Home(ShareState.Off())
+        }
+        compose.onNodeWithText("Holiday films").assertTextContains(text(R.string.provider_phone), substring = true)
+        settings = true
+        compose.onNodeWithText(text(R.string.provider_google_drive)).assertTextContains("someone")
     }
 
     @Test

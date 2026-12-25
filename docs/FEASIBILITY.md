@@ -85,7 +85,7 @@ Facts checked in Google's documentation on 2026-12-24:
 | Check | Environment | Result | Verdict |
 | --- | --- | --- | --- |
 | Core tests | JVM | 72 tests, including a second provider that works differently from Drive. Injected faults in offsets, reaping, release and shutdown were caught | PASS |
-| Device tests | phone, Google Drive switched on | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface, a spoken name and a finger-sized target for everything that can be tapped | PASS, 19 tests |
+| Device tests | phone, Google Drive switched on | exact bytes through SAF up to 5 GiB, pipe refused, unknown size, duplicates, incomplete listing, every state of the interface, a spoken name and a finger-sized target for everything that can be tapped | PASS, 20 tests |
 | Discovery, descriptions, browsing, HEAD, ranges, 416, overlap, disconnects | second machine on the LAN | 37 of 37 on the fixture, repeated with Google Drive switched on, and 36 of 36 on a real MP4 | PASS |
 | Independent player | `ffmpeg` on the second machine | frames at 0, 20, 50 and 80 % equal those of the original file | PASS |
 | Stop during playback | LAN | stream cut, old URL dead, server undiscoverable, no service or multicast lock left | PASS |
@@ -122,6 +122,8 @@ Checked on the phone through its interface, with a second machine playing a movi
 | Optimised code, shrunk like a release, build with `-Psmooth` | starts, shares, is found by the TV, 14 of 14 network checks, no crash | PASS |
 | Animations turned off in Android | screen tests pass and the picture stands still | PASS |
 | Light and dark theme, 130 % text, Portuguese | screenshots reviewed | PASS |
+| TalkBack on the phone, driven by a virtual touchscreen: main screen, start and stop sharing, settings, the sheet for adding a place | every item is reached by swiping, and double taps start and stop sharing. The place and account rows were read as name, button, details. Now the name and its details come together, before the button | PASS after fix. What was spoken was not recorded, and Drive's folder chooser was not tried |
+| Long account address in settings | broke in the middle of a word over three lines. Now one line, shortened in the middle | PASS after fix |
 | Smoothness when sharing starts, build with `-Psmooth` | 2 % late frames, 99th percentile 27-38 ms | PASS |
 | Smoothness of the normal debug build | 11-15 % late frames, 99th percentile 250-300 ms. Android interprets debuggable apps | expected |
 
@@ -172,4 +174,4 @@ than everything the app received since the phone started.
 2. Battery use over a whole movie.
 3. The release APK itself is unsigned and was only built and audited. The same optimised code ran on
    the phone with the debug signature.
-4. TalkBack itself was not operated. The tests check what it is given to say.
+4. TalkBack in Drive's folder chooser, and a listener's judgement of what it says.
