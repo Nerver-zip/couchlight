@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -54,6 +55,7 @@ fun GroupRow(
     shape: Shape,
     modifier: Modifier = Modifier,
     detailColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    detailOnOneLine: Boolean = false,
     onClick: (() -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -64,9 +66,15 @@ fun GroupRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(painterResource(icon), null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurface)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            // A row that can be tapped is read as one already. Without this, a screen reader puts [trailing] between the two.
+            val words = if (onClick == null) Modifier.semantics(mergeDescendants = true) {} else Modifier
+            Column(words.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium, color = detailColor)
+                if (detail != null) Text(
+                    detail, style = MaterialTheme.typography.bodyMedium, color = detailColor,
+                    maxLines = if (detailOnOneLine) 1 else Int.MAX_VALUE,
+                    overflow = if (detailOnOneLine) TextOverflow.MiddleEllipsis else TextOverflow.Clip,
+                )
             }
             trailing()
         }
