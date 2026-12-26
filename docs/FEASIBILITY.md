@@ -170,10 +170,27 @@ Android's own history, read without resetting it, while the phone was off USB.
 Android's power estimate for the app is not used, because it rests on a traffic figure that is higher
 than everything the app received since the phone started.
 
+## Dropbox API route
+
+Offline deterministic checks cover PKCE S256, callback validation, single-flight token refresh,
+revocation, generation-fenced disconnect, multi-page listing with empty pages and cursor resets,
+root containment (including moved children), Unicode header escaping, hostile range/redirect/revision
+checks, cache eviction, and coexistence with local and Google Drive sources.
+
+| Item | Result | Verdict |
+| --- | --- | --- |
+| Offline OAuth, catalog, byte-range and server integration | 90 `core` tests (incl. PKCE, callback replay, single-flight refresh, revocation, disconnect fencing, cursor reset, root isolation, moved child, hostile ranges/redirects/revisions, cache eviction, zero-length, suffix/open ranges, post-stop stale URLs) and 11 `app` unit tests passed (0 failures) | PASS (mock only) |
+| Release build configuration & publish guard | Clean checkout disables Dropbox; synthetic key enables Dropbox with `googleDrive=false` and conditional manifest; `requireDropbox=true` rejects missing/synthetic key; `lintDebug`, `lintRelease`, `assembleRelease` and DEX/manifest audit passed | PASS (build only) |
+| Connected Android device install (`17004dab`, Android 16) | `adb install -r` returned `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (installed `0.1.0` uses a different signing key). Existing installation and owner data were preserved untouched | BLOCKED (signature mismatch) |
+| Real Dropbox OAuth and non-owner linking | Requires maintainer-configured `DROPBOX_APP_KEY` in App Console | BLOCKED (awaiting app key) |
+| Cold-cache remote range probe on Dropbox | Not yet executed against live Dropbox content host | UNTESTED |
+| LG TV 10-minute locked playback from Dropbox | Not yet executed with live account and TV | UNTESTED |
+
 ## Open points
 
-1. In Google Drive: a shortcut to a shared folder.
-2. Battery use over a whole movie.
-3. The signed release was opened on emulators with Android 8 and 14, but has not played on a TV. The same
+1. Configure `DROPBOX_APP_KEY` and run the live Dropbox smoke checks in [DROPBOX.md](DROPBOX.md).
+2. In Google Drive: a shortcut to a shared folder.
+3. Battery use over a whole movie.
+4. The signed release was opened on emulators with Android 8 and 14, but has not played on a TV. The same
    optimised code did, in a build with the debug signature.
-4. TalkBack in Drive's folder chooser, and a listener's judgement of what it says.
+5. TalkBack in Drive's and Dropbox's folder choosers, and a listener's judgement of what it says.
