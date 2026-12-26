@@ -37,7 +37,7 @@ selected folder stops being served on revalidation.
      ```
      db-<APP_KEY>://dev.cloudtv.bridge/oauth2redirect
      ```
-   - Leave **Allow implicit grant** set to **Disallow**.
+   - Set **Allow public clients** to **Allow** (required for PKCE without an app secret).
    - Click **Enable additional users** when you are ready for non-owner development testing.
 7. Under **Branding**, add an app icon, description, and links to the repository/privacy information
    before submitting for production approval.
@@ -140,7 +140,7 @@ Per Dropbox's current developer documentation:
 - [ ] App name does not imply Dropbox endorsement or misuse Dropbox trademarks.
 - [ ] Public repository URL, privacy notes, and support contact link added.
 - [ ] Only `files.metadata.read` and `files.content.read` enabled.
-- [ ] Exact `db-<APP_KEY>://dev.cloudtv.bridge/oauth2redirect` registered and implicit grant disabled.
+- [ ] Exact `db-<APP_KEY>://dev.cloudtv.bridge/oauth2redirect` registered and **Allow public clients** enabled for PKCE.
 - [ ] Live OAuth, non-owner development user linking, remote byte-range probe, and LG TV playback verified.
 
 ## Remaining live smoke checks (after configuring `DROPBOX_APP_KEY`)
