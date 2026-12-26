@@ -1,6 +1,5 @@
 package dev.cloudtv.app.ui
 
-import android.content.IntentSender
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -24,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.cloudtv.app.AuthLaunch
 import dev.cloudtv.app.CloudProvider
 import dev.cloudtv.app.HomeModel
 import dev.cloudtv.app.Message
@@ -43,10 +43,11 @@ fun AppRoot(
     /** Gets the folder to begin at, when a known one is chosen again. */
     onPickFolder: (folder: String?) -> Unit,
     onPickVideos: () -> Unit,
-    onConsent: (IntentSender) -> Unit,
+    onConsent: (AuthLaunch) -> Unit,
     onLanguage: (() -> Unit)?,
 ) {
-    val app = LocalContext.current.app
+    val context = LocalContext.current
+    val app = context.app
     val share by model.share.collectAsStateWithLifecycle()
     val sources by model.sources.collectAsStateWithLifecycle()
     val browser by model.browser.collectAsStateWithLifecycle()
@@ -59,7 +60,7 @@ fun AppRoot(
     LaunchedEffect(Unit) { model.consents.collect(onConsent) }
 
     fun open(provider: CloudProvider) {
-        if (provider.account == null) explaining = provider.id else model.connect(provider)
+        if (provider.accountId == null) explaining = provider.id else model.connect(provider)
     }
 
     /** Opens the way in to one kind of place, to add one or to repair [broken]. */
@@ -110,8 +111,10 @@ fun AppRoot(
                 )
                 Place.SETTINGS -> BackScreen({ settings = false }) {
                     val idle by app.settings.idleMinutes.collectAsStateWithLifecycle()
-                    val addresses by app.settings.accounts.collectAsStateWithLifecycle()
-                    val accounts = app.providers.clouds.map { AccountRow(it.id, it.name, it.icon, addresses[it.id]) }
+                    val accounts = app.providers.clouds.map { provider ->
+                        val connected by provider.connectedState.collectAsStateWithLifecycle()
+                        AccountRow(provider.id, provider.name, provider.icon, connected?.let { provider.accountLabel(context) })
+                    }
                     SettingsScreen(
                         app.settings.tvName, app.settings.defaultName, idle, accounts, version,
                         SettingsActions(
@@ -125,7 +128,7 @@ fun AppRoot(
                     lastBrowser?.let {
                         FolderChooser(
                             it.path, it.level, it.canChoose,
-                            ChooserActions(model::openFolder, model::browseBack, model::chooseFolder) { model.retryLevel() },
+                            ChooserActions(model::openFolder, model::browseBack, model::chooseFolder, model::retryLevel, model::reconnectFromBrowser),
                         )
                     }
                 }

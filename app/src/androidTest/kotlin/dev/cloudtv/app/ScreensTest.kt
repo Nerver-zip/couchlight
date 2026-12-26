@@ -34,6 +34,7 @@ import dev.cloudtv.app.ui.AccountRow
 import dev.cloudtv.app.ui.AppTheme
 import dev.cloudtv.app.ui.ChooserActions
 import dev.cloudtv.app.ui.CloudOption
+import dev.cloudtv.app.ui.ConnectSheet
 import dev.cloudtv.app.ui.FolderChooser
 import dev.cloudtv.app.ui.HomeActions
 import dev.cloudtv.app.ui.HomeScreen
@@ -174,7 +175,9 @@ class ScreensTest {
                 val level = Browser.Level.Loaded(listOf(MediaEntry("1", "Films", "", isContainer = true)), videos = 0)
                 AppTheme { FolderChooser(emptyList(), level, canChoose = true, ChooserActions()) }
             },
-            "folder failed" to { AppTheme { FolderChooser(emptyList(), Browser.Level.Failed, canChoose = false, ChooserActions()) } },
+            "folder failed" to { AppTheme { FolderChooser(emptyList(), Browser.Level.Failed(BrowseError.OFFLINE), canChoose = false, ChooserActions()) } },
+            "folder access lost" to { AppTheme { FolderChooser(emptyList(), Browser.Level.Failed(BrowseError.ACCESS_LOST), canChoose = false, ChooserActions()) } },
+            "folder rate limited" to { AppTheme { FolderChooser(emptyList(), Browser.Level.Failed(BrowseError.RATE_LIMITED), canChoose = false, ChooserActions()) } },
         )
         var shown by mutableStateOf(screens.keys.first())
         compose.setContent { key(shown) { screens.getValue(shown)() } }
@@ -214,6 +217,33 @@ class ScreensTest {
         assertEquals(listOf("1"), opened)
         path = path + Browser.Crumb("1", "Films")
         compose.onNodeWithText(text(R.string.use_this_folder)).assertIsEnabled()
+    }
+
+    @Test
+    fun dropboxOptionAndConsentSheetRenderWithoutDrive() {
+        val dropboxOnly = listOf(CloudOption("dropbox", R.string.provider_dropbox, R.drawable.ic_dropbox))
+        compose.setContent { AppTheme { HomeScreen(ShareState.Off(), emptyList(), dropboxOnly, HomeActions(), SnackbarHostState()) } }
+        compose.onNodeWithText(text(R.string.provider_dropbox)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.provider_google_drive)).assertDoesNotExist()
+    }
+
+    @Test
+    fun dropboxConnectSheetExplainsScopeAndDisconnectsInSettings() {
+        var settings by mutableStateOf(false)
+        compose.setContent {
+            AppTheme {
+                if (settings) {
+                    val account = AccountRow("dropbox", R.string.provider_dropbox, R.drawable.ic_dropbox, text(R.string.connected))
+                    SettingsScreen("Living room", "Phone", 60, listOf(account), "1", SettingsActions())
+                } else {
+                    ConnectSheet(text(R.string.provider_dropbox), text(R.string.dropbox_explanation), onContinue = {}, onDismiss = {})
+                }
+            }
+        }
+        compose.onNodeWithText(text(R.string.dropbox_explanation)).assertIsDisplayed()
+        settings = true
+        compose.onNodeWithText(text(R.string.provider_dropbox)).assertTextContains(text(R.string.connected))
+        compose.onNodeWithText(text(R.string.disconnect)).assertIsDisplayed()
     }
 
     @Test

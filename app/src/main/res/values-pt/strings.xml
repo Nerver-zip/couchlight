@@ -37,6 +37,7 @@
     <string name="privacy_note">Qualquer pessoa neste Wi-Fi pode assistir enquanto você compartilha.</string>
 
     <string name="provider_phone">Este telefone</string>
+    <string name="provider_dropbox">Dropbox</string>
     <string name="provider_google_drive">Google Drive</string>
     <string name="add_cloud_detail">Assista sem baixar</string>
     <string name="add_phone_folder">Uma pasta deste telefone</string>
@@ -46,6 +47,8 @@
     <string name="connecting">Conectando…</string>
 
     <string name="google_drive_explanation">O Google vai pedir que você deixe este app ver e baixar os arquivos do seu Drive. É a menor permissão que toca filmes que já estão numa pasta. O app lista suas pastas para você escolher uma, toca só o que está nela e nunca altera nada.</string>
+    <string name="dropbox_explanation">O Dropbox vai pedir acesso somente leitura às suas pastas e arquivos para você escolher uma pasta existente e transmitir os vídeos. A permissão cobre mais do que a pasta escolhida, mas o Couchlight compartilha apenas a pasta selecionada no seu Wi-Fi e nunca altera nem envia arquivos.</string>
+    <string name="dropbox_root">Dropbox</string>
     <string name="connect_title">Conectar ao %1$s</string>
     <string name="my_drive">Meu Drive</string>
     <string name="shared_with_me">Compartilhados comigo</string>
@@ -54,13 +57,21 @@
     <string name="open_a_folder">Abra uma pasta para escolhê-la</string>
     <string name="no_folders">Nenhuma pasta aqui dentro</string>
     <string name="browse_failed">Não foi possível abrir esta pasta. Confira a conexão.</string>
+    <string name="browse_access_lost">Sua sessão expirou. Reconecte para continuar navegando.</string>
+    <string name="browse_rate_limited">O serviço está ocupado agora. Tente de novo em instantes.</string>
+    <string name="browse_unavailable">Esta pasta não está mais disponível.</string>
     <string name="cloud_not_connected">Não conectado. Você pode tentar de novo quando quiser.</string>
     <string name="cloud_setup_failed">O %1$s não aceitou este app. Confira a conexão. Se continuar, falta registrar o app lá.</string>
+    <string name="cloud_auth_failed">Não foi possível concluir o login no %1$s. Tente de novo.</string>
+    <string name="cloud_connection_failed">Não foi possível falar com o %1$s. Confira a conexão e tente de novo.</string>
+    <string name="cloud_rate_limited">O %1$s está ocupado agora. Aguarde um instante e tente de novo.</string>
     <string name="cloud_disconnected">Desconectado</string>
     <string name="cloud_disconnected_locally">Removido deste telefone. Não foi possível falar com o %1$s para encerrar a permissão lá.</string>
     <string name="use_cloud_instead">Esse seletor baixa o filme inteiro antes. Conecte o %1$s.</string>
     <string name="choose_on_phone">Esse lugar baixa o filme inteiro antes. Escolha uma pasta guardada neste telefone.</string>
     <string name="connect">Conectar</string>
+    <string name="reconnect">Reconectar</string>
+    <string name="connected">Conectado</string>
     <string name="disconnect">Desconectar</string>
     <string name="not_connected">Não conectado</string>
 
@@ -80,6 +91,7 @@
     <string name="settings_version">Versão %1$s</string>
 
     <string name="row_access_lost">Acesso encerrado. Toque para renovar.</string>
+    <string name="row_rate_limited">Temporariamente ocupado. Toque para tentar de novo.</string>
     <string name="row_downloads_first">Baixa o filme inteiro antes. Toque para trocar.</string>
     <string name="row_not_seekable">Só pode ser lido do início ao fim.</string>
     <string name="row_source">Não abriu. Toque para tentar de novo.</string>
@@ -91,6 +103,8 @@
     <string name="problem_network_changed">O compartilhamento parou. Confira se o telefone está no mesmo Wi-Fi da TV e compartilhe de novo.</string>
     <string name="problem_access_lost_title">O acesso acabou</string>
     <string name="problem_access_lost">A permissão para ler seus filmes acabou. Escolha o lugar de novo.</string>
+    <string name="problem_rate_limited_title">Temporariamente limitado</string>
+    <string name="problem_rate_limited">O serviço pediu para aguardar antes de ler de novo. Tente em instantes.</string>
     <string name="problem_downloads_first_title">Isto não pode ser transmitido</string>
     <string name="problem_downloads_first">O app por trás dele baixa o filme inteiro antes. Conecte o serviço por aqui.</string>
     <string name="problem_not_seekable_title">Isto não pode ser transmitido</string>
@@ -103,6 +117,7 @@
     <string name="problem_idle">Ninguém assistiu por um tempo. Compartilhe de novo quando quiser.</string>
 
     <string name="picker_missing">Nenhum seletor de arquivos disponível neste aparelho.</string>
+    <string name="browser_missing">Nenhum navegador disponível neste aparelho.</string>
     <string name="channel_name">Compartilhamento com a TV</string>
     <string name="notification_ready">Pronto para a sua TV</string>
     <string name="notification_ready_text">Escolha %1$s na TV.</string>

@@ -1,7 +1,6 @@
 package dev.cloudtv.app
 
 import android.accounts.Account
-import android.app.PendingIntent
 import android.content.Context
 import com.google.android.gms.auth.api.identity.AuthorizationRequest
 import com.google.android.gms.auth.api.identity.AuthorizationResult
@@ -18,6 +17,13 @@ import java.io.IOException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 /**
  * Google Drive with Google's own login and token store. The app holds tokens in memory only.
@@ -38,10 +44,13 @@ class GoogleDriveProvider(private val settings: AppSettings, context: Context) :
     )
     override val api = GoogleDriveApi(this)
     override val account: String? get() = settings.accounts.value[id]
+    override val connectedState: StateFlow<String?> = settings.accounts
+        .map { it[id] }
+        .stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), SharingStarted.Eagerly, settings.accounts.value[id])
 
-    override fun connect(): PendingIntent? {
+    override fun connect(): AuthLaunch? {
         val result = authorize()
-        if (result.hasResolution()) return result.pendingIntent
+        if (result.hasResolution()) return AuthLaunch.ConsentIntent(checkNotNull(result.pendingIntent))
         if (account == null) settings.setAccount(id, api.account() ?: throw IOException("no account"))
         return null
     }
