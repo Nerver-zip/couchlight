@@ -28,13 +28,15 @@ class CloudFile(
     val target: MediaEntry? = null,
 )
 
-/** One request in a provider's own terms. A [body] makes it a JSON POST. */
+/** One request in a provider's own terms. A [body] makes it a JSON POST by default. */
 class CloudRequest(
     val url: String,
     val headers: Map<String, String> = emptyMap(),
     val body: String? = null,
     /** False for temporary links that carry their own permission. The token is then not sent. */
     val authorized: Boolean = true,
+    val method: String = if (body != null) "POST" else "GET",
+    val contentType: String? = if (body != null) "application/json" else null,
 )
 
 /**
@@ -49,12 +51,28 @@ interface CloudApi {
     @Throws(IOException::class)
     fun children(folderId: String): List<CloudFile>
 
+    /** Lists [folderId] scoped to [rootId]. Defaults to [children] for providers without root isolation. */
+    @Throws(IOException::class)
+    fun childrenInRoot(rootId: String, folderId: String): List<CloudFile> = children(folderId)
+
     @Throws(IOException::class)
     fun file(id: String): CloudFile
+
+    /** Describes [id] scoped to [rootId]. Defaults to [file] for providers without root isolation. */
+    @Throws(IOException::class)
+    fun fileInRoot(rootId: String, id: String): CloudFile = file(id)
 
     /** Where the bytes of a file are. Asked again for every range, so links may be short-lived. */
     @Throws(IOException::class)
     fun content(id: String): CloudRequest
+
+    /** Content request bound to a specific [version] when supported by the provider. */
+    @Throws(IOException::class)
+    fun content(id: String, version: String): CloudRequest = content(id)
+
+    /** Optional provider-specific validation of response headers before reading bytes. */
+    @Throws(IOException::class)
+    fun verifyResponse(id: String, expectedVersion: String, expectedLength: Long, headers: Map<String, List<String>>) = Unit
 
     /** The signed-in account, to show it and to ask for the same one again. */
     @Throws(IOException::class)
@@ -67,10 +85,12 @@ class CloudHttp(
     /** Kept low because a running transfer retries on top of this. */
     private val maxRetries: Int = 2,
     private val backoffMs: Long = 500,
+    private val parseRetryAfter: (body: String) -> Long? = { null },
+    private val allowedHosts: Set<String> = emptySet(),
     /** Explains an error the provider reports in its own way, or null for the usual meaning. */
     private val classify: (status: Int, body: String) -> Failure? = { _, _ -> null },
 ) {
-    enum class Failure { BUSY, GONE, OTHER }
+    enum class Failure { BUSY, RATE_LIMITED, GONE, NOT_FOUND, OTHER }
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -95,23 +115,28 @@ class CloudHttp(
     /** Returns a successful response, which the caller must disconnect. */
     @Throws(IOException::class)
     fun open(request: CloudRequest, range: String?): HttpURLConnection {
+        val host = URI(request.url).host
+        if (request.authorized && allowedHosts.isNotEmpty() && (host == null || !allowedHosts.any { it.equals(host, ignoreCase = true) })) {
+            throw IOException("disallowed host")
+        }
         var refused: String? = null
         var attempt = 0
         while (true) {
+            if (Thread.currentThread().isInterrupted) throw IOException("cancelled")
             val token = if (request.authorized) tokens.token(refused) else null
             val connection = URI(request.url).toURL().openConnection() as HttpURLConnection
             val status = try {
                 send(connection, request, token, range)
             } catch (e: IOException) {
                 connection.disconnect()
-                if (attempt++ >= maxRetries) throw e
+                if (Thread.currentThread().isInterrupted || attempt++ >= maxRetries) throw e
                 pause(attempt, null)
                 continue
             }
             if (status == 200 || status == 206) return connection
 
             val body = errorOf(connection)
-            val retryAfter = connection.getHeaderField("Retry-After")?.toLongOrNull()
+            val retryAfter = connection.getHeaderField("Retry-After")?.trim()?.toLongOrNull()
             connection.disconnect()
             if (status == 416) throw ContentChangedException("range no longer exists")
             if (token != null && status == 401) {
@@ -119,12 +144,18 @@ class CloudHttp(
                 refused = token
                 continue
             }
+            val effectiveRetryAfter = retryAfter ?: parseRetryAfter(body)
             when (classify(status, body) ?: usual(status, request.authorized)) {
                 Failure.BUSY -> {
                     if (attempt++ >= maxRetries) throw IOException("provider answered $status")
-                    pause(attempt, retryAfter)
+                    pause(attempt, effectiveRetryAfter)
+                }
+                Failure.RATE_LIMITED -> {
+                    if (attempt++ >= maxRetries) throw RateLimitedException("provider rate limited", effectiveRetryAfter)
+                    pause(attempt, effectiveRetryAfter)
                 }
                 Failure.GONE -> throw AccessLostException("provider answered $status")
+                Failure.NOT_FOUND -> throw ItemNotFoundException("provider answered $status")
                 Failure.OTHER -> throw IOException("provider answered $status")
             }
         }
@@ -132,7 +163,8 @@ class CloudHttp(
 
     /** A refused temporary link has merely expired. The transfer then asks for a new one. */
     private fun usual(status: Int, authorized: Boolean): Failure = when {
-        status == 429 || status >= 500 -> Failure.BUSY
+        status == 429 -> Failure.RATE_LIMITED
+        status >= 500 -> Failure.BUSY
         authorized && (status == 403 || status == 404) -> Failure.GONE
         else -> Failure.OTHER
     }
@@ -142,15 +174,21 @@ class CloudHttp(
         connection.connectTimeout = 10_000
         connection.readTimeout = 20_000
         connection.useCaches = false
+        connection.requestMethod = request.method
         connection.setRequestProperty("Accept-Encoding", "identity")
         if (token != null) connection.setRequestProperty("Authorization", "Bearer $token")
         if (range != null) connection.setRequestProperty("Range", range)
         request.headers.forEach(connection::setRequestProperty)
+        if (request.contentType != null) connection.setRequestProperty("Content-Type", request.contentType)
         if (request.body != null) {
-            connection.requestMethod = "POST"
+            val bytes = request.body.toByteArray(Charsets.UTF_8)
             connection.doOutput = true
-            connection.setRequestProperty("Content-Type", "application/json")
-            connection.outputStream.use { it.write(request.body.toByteArray()) }
+            connection.setFixedLengthStreamingMode(bytes.size)
+            connection.outputStream.use { it.write(bytes) }
+        } else if (request.method == "POST") {
+            connection.doOutput = true
+            connection.setFixedLengthStreamingMode(0)
+            connection.outputStream.close()
         }
         return connection.responseCode
     }
@@ -164,7 +202,12 @@ class CloudHttp(
     private fun pause(attempt: Int, retryAfterSeconds: Long?) {
         val delay = retryAfterSeconds?.coerceIn(0, 10)?.times(1000)
             ?: ((backoffMs shl (attempt - 1)) + Random.nextLong(backoffMs.coerceAtLeast(1)))
-        Thread.sleep(delay)
+        try {
+            Thread.sleep(delay)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw IOException("cancelled")
+        }
     }
 
     private companion object {
@@ -194,12 +237,12 @@ class CloudSource(
     override val capabilities = SourceCapabilities(folderListing = true, randomAccess = true, persistentAccess = true)
 
     override fun list(containerId: String?): Listing =
-        Listing(api.children(containerId ?: rootId).filter { it.downloadable && it.target == null }.map { it.entry })
+        Listing(api.childrenInRoot(rootId, containerId ?: rootId).filter { it.downloadable && it.target == null }.map { it.entry })
 
-    override fun entry(id: String): MediaEntry = api.file(id).entry
+    override fun entry(id: String): MediaEntry = api.fileInRoot(rootId, id).entry
 
     override fun open(id: String): OffsetReader {
-        val file = api.file(id)
+        val file = api.fileInRoot(rootId, id)
         if (!file.downloadable) throw AccessLostException("the owner does not allow downloads")
         val size = file.entry.size ?: throw NotSeekableException("not a stored file")
         return Reader(id, size, file.version)
@@ -216,7 +259,7 @@ class CloudSource(
         /** A range alone cannot tell whether the bytes still belong to the version being served. */
         override fun ensureCurrent() {
             if (System.nanoTime() - checkedAt <= TimeUnit.MILLISECONDS.toNanos(metadataTtlMs)) return
-            val now = api.file(id)
+            val now = api.fileInRoot(rootId, id)
             if (now.version != version || now.entry.size != length) throw ContentChangedException("file changed")
             checkedAt = System.nanoTime()
         }
@@ -232,9 +275,10 @@ class CloudSource(
             require(position >= 0 && count > 0 && position + count <= length) { "range outside the file" }
             ensureCurrent()
             val last = position + count - 1
-            val connection = api.http.open(api.content(id), "bytes=$position-$last")
+            val connection = api.http.open(api.content(id, version), "bytes=$position-$last")
             try {
                 validate(connection, position, last)
+                api.verifyResponse(id, version, length, connection.headerFields)
                 return Stream(connection, connection.inputStream, count)
             } catch (e: Exception) {
                 connection.disconnect()
@@ -255,6 +299,8 @@ class CloudSource(
             val (from, to, total) = match.destructured
             if (total.toLongOrNull() != length) throw ContentChangedException("size changed")
             if (from.toLongOrNull() != first || to.toLongOrNull() != last) throw IOException("wrong range returned")
+            val contentLength = connection.contentLengthLong
+            if (contentLength >= 0 && contentLength != last - first + 1) throw IOException("wrong content length")
         }
 
         override fun close() {

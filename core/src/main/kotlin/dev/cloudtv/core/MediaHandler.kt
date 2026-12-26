@@ -94,6 +94,8 @@ class MediaHandler(
         } catch (_: AccessLostException) {
             onAccessLost(media.sourceId)
             return HttpResponse(404)
+        } catch (_: ItemNotFoundException) {
+            return HttpResponse(404)
         } catch (_: NotSeekableException) {
             return HttpResponse(503)
         } catch (_: IOException) {
@@ -146,6 +148,7 @@ class MediaHandler(
         }
         transfers.forEach(Active::abort)
         open.forEach { it.reader?.close() }
+        cache.removeSource(sourceId)
     }
 
     /** Aborts every transfer and closes every reader. */
@@ -202,6 +205,9 @@ class MediaHandler(
                 discard(media, reader)
                 onAccessLost(media.sourceId)
                 throw e
+            } catch (e: ItemNotFoundException) {
+                discard(media, reader)
+                throw e
             } catch (e: ContentChangedException) {
                 discard(media, reader)
                 throw e
@@ -238,7 +244,7 @@ class MediaHandler(
             return lease
         } catch (e: IOException) {
             lease.close()
-            if (e is AccessLostException || e is ContentChangedException) discard(media, lease.reader)
+            if (e is AccessLostException || e is ContentChangedException || e is ItemNotFoundException) discard(media, lease.reader)
             if (e !is ContentChangedException) throw e
         }
         // The document was replaced. A new request may have the new version.

@@ -25,6 +25,18 @@ class BlockCache(private val maxBytes: Int = DEFAULT_MAX_BYTES) {
     }
 
     @Synchronized
+    fun removeSource(sourceId: String) {
+        val iterator = blocks.entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.key.source == sourceId) {
+                bytes -= entry.value.size
+                iterator.remove()
+            }
+        }
+    }
+
+    @Synchronized
     fun clear() {
         blocks.clear()
         bytes = 0
