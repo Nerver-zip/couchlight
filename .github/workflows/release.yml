@@ -41,6 +41,14 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Validate Dropbox public app key
+        env:
+          DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
+        run: |
+          if ! [[ "$DROPBOX_APP_KEY" =~ ^[a-z0-9]{10,32}$ ]] || [[ "$DROPBOX_APP_KEY" == synthetic* ]]; then
+            echo "Official release requires repository variable DROPBOX_APP_KEY (10-32 lowercase alphanumeric public app key, never a synthetic key or app secret)." >&2
+            exit 1
+          fi
       - name: Unpack the signing key
         env:
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -51,15 +59,25 @@ jobs:
           RELEASE_PASSWORD: ${{ secrets.RELEASE_PASSWORD }}
           # Nobody but the owner of the key could register this build with Google, so it does not offer Drive.
           ORG_GRADLE_PROJECT_googleDrive: "false"
+          ORG_GRADLE_PROJECT_DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
+          ORG_GRADLE_PROJECT_requireDropbox: "true"
         run: scripts/check.sh --host-only
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
       - name: Verify the APK
+        env:
+          DROPBOX_APP_KEY: ${{ vars.DROPBOX_APP_KEY }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk "dist/$APK"
+          manifest=app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "dist/$APK" | tee /dev/stderr | grep -q "certificate SHA-256 digest: $CERTIFICATE"
           [ "$(unzip -p "dist/$APK" 'classes*.dex' | grep -ac googleapis.com/drive)" = 0 ] || { echo "Google Drive is in the release" >&2; exit 1; }
+          [ "$(unzip -p "dist/$APK" 'classes*.dex' | grep -ac 'api\.dropboxapi\.com')" -gt 0 ] || { echo "Dropbox is missing from the release" >&2; exit 1; }
+          [ "$(unzip -p "dist/$APK" 'classes*.dex' | grep -ac 'client_secret')" = 0 ] || { echo "client_secret leaked into the release" >&2; exit 1; }
+          [ "$(unzip -p "dist/$APK" 'classes*.dex' | grep -ac 'synthetic0test0key')" = 0 ] || { echo "synthetic key leaked into the release" >&2; exit 1; }
+          grep -q 'DropboxAuthCallbackActivity' "$manifest" || { echo "Dropbox callback activity missing from release manifest" >&2; exit 1; }
+          grep -q "android:scheme=\"db-$DROPBOX_APP_KEY\"" "$manifest" || { echo "Dropbox redirect scheme missing from release manifest" >&2; exit 1; }
           cd dist && sha256sum "$APK" | tee "$APK.sha256"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

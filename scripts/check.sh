@@ -38,6 +38,28 @@ fi
 if [ "$(unzip -p "$release" 'classes*.dex' | grep -acE 'dev/cloudtv/app/(FixtureProvider|Probe)|trace\.jsonl')" != 0 ]; then
   echo "FAIL: debug code in the release APK"; exit 1
 fi
+if [ "$(unzip -p "$release" 'classes*.dex' | grep -ac 'client_secret')" != 0 ]; then
+  echo "FAIL: client_secret found in the release APK"; exit 1
+fi
+dropbox_key="${ORG_GRADLE_PROJECT_DROPBOX_APP_KEY:-}"
+if [ -z "$dropbox_key" ] && [ -f local.properties ]; then
+  dropbox_key=$(sed -n 's/^[[:space:]]*DROPBOX_APP_KEY[[:space:]]*=[[:space:]]*\([^[:space:]]*\).*/\1/p' local.properties | head -1)
+fi
+if [ -z "$dropbox_key" ]; then
+  dropbox_key="${DROPBOX_APP_KEY:-}"
+fi
+if [ -n "$dropbox_key" ]; then
+  if ! grep -q 'DropboxAuthCallbackActivity' "$manifest" || ! grep -q "android:scheme=\"db-$dropbox_key\"" "$manifest"; then
+    echo "FAIL: Dropbox callback activity or scheme missing from the release manifest"; exit 1
+  fi
+  if [ "$(unzip -p "$release" 'classes*.dex' | grep -ac 'api\.dropboxapi\.com')" = 0 ]; then
+    echo "FAIL: Dropbox API client missing from the release APK"; exit 1
+  fi
+else
+  if grep -qE 'DropboxAuthCallbackActivity|android:scheme="db-' "$manifest"; then
+    echo "FAIL: unexpected Dropbox callback entry in an unconfigured release manifest"; exit 1
+  fi
+fi
 echo "PASS"
 [ $host_only = 1 ] && exit 0
 
