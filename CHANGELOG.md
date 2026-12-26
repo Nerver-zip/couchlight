@@ -1,12 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Add Dropbox as a first-class read-only cloud provider for official release APKs using OAuth 2.0 with PKCE S256 and a public app key (no app secret or backend required).
-- Keep refresh credentials encrypted with the Android Keystore and excluded from backups; keep short-lived access tokens in memory only.
-- Enforce strict folder isolation, revision-bound block caching, bounded retries, rate-limit handling, and immediate cache eviction on disconnect or removal.
-- Add conditional `DROPBOX_APP_KEY` build/manifest wiring and release workflow checks while keeping Google Drive excluded from official releases.
-- Add `docs/DROPBOX.md` with App Console setup, privacy details, and production review guidance.
+Stream your movies straight from **Dropbox** to your LG TV, built into the official download with no setup required.
+
+- Connect a Dropbox account using OAuth 2.0 with PKCE, choose an existing personal or mounted shared folder, and stream without downloading first.
+- Keep Dropbox refresh credentials encrypted in the Android Keystore (excluded from backups) and short-lived access tokens in memory only.
+- Share only the folders you pick over your home Wi-Fi, with strict folder isolation, revision-safe caching, rate-limit handling, and instant cleanup on disconnect.
+- Keep **Google Drive** available in self-built copies (`googleDrive=true`) and unchanged for existing local folders and single videos.
+
+Requires Android 8 or later. Tested on Android 16 (and Android 8 and 14 emulators) with an LG TV.
 
 ## 0.1.0
 
