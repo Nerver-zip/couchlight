@@ -170,10 +170,26 @@ Android's own history, read without resetting it, while the phone was off USB.
 Android's power estimate for the app is not used, because it rests on a traffic figure that is higher
 than everything the app received since the phone started.
 
+## Dropbox API route
+
+Offline deterministic checks cover PKCE S256, callback validation, single-flight token refresh,
+revocation, generation-fenced disconnect, multi-page listing with empty pages and cursor resets,
+root containment (including moved children), Unicode header escaping, hostile range/redirect/revision
+checks, cache eviction, and coexistence with local and Google Drive sources.
+
+| Item | Result | Verdict |
+| --- | --- | --- |
+| Offline OAuth, catalog, byte-range and server integration | 90 `core` tests (incl. PKCE, callback replay, single-flight refresh, revocation, disconnect fencing, cursor reset, root isolation, moved child, hostile ranges/redirects/revisions, cache eviction, zero-length, suffix/open ranges, post-stop stale URLs) and 11 `app` unit tests passed (0 failures) | PASS (mock only) |
+| Release build configuration & publish guard | Clean checkout disables Dropbox; synthetic key enables Dropbox with `googleDrive=false` and conditional manifest; `requireDropbox=true` rejects missing/synthetic key; `lintDebug`, `lintRelease`, `assembleRelease` and DEX/manifest audit passed | PASS (build only) |
+| GitHub Actions CI (`host` + Android 14 emulator) | PR #1 checks passed: `Build, lint and unit tests` (5m46s) and `Device tests on an emulator` (5m14s, incl. `ScreensTest`, `SafSourceTest` and `KeystoreCipherTest`) | PASS |
+| Connected Android device & LAN (`17004dab`, Android 16) | After owner approved uninstalling the differently signed `0.1.0` copy, `scripts/check.sh --serial 17004dab` passed with VPN off: 25/25 device tests and 37/37 LAN checks (incl. > 4 GiB, seek median 29–82 ms, 40 overlapping seeks, 10 abrupt disconnects, absent after Stop). With an active VPN (`tun1`), Android rejected `Network.bindSocket` on `wlan0` with `EPERM` | PASS (VPN off) |
+| Minified smooth builds on `17004dab` (real `DROPBOX_APP_KEY`) | Dropbox-only (`googleDrive=false`): cold launch 1311 ms, 0 crashes, UI showed Dropbox and omitted Google Drive. Dual-provider (`googleDrive=true`): cold launch 812 ms, 0 crashes, manifest/DEX verified with both providers and zero `client_secret` | PASS |
+| Live Dropbox OAuth, streaming and TV playback | Verified end-to-end by the owner on the installed build after configuring `DROPBOX_APP_KEY` | PASS (reported by the owner) |
+
 ## Open points
 
 1. In Google Drive: a shortcut to a shared folder.
 2. Battery use over a whole movie.
-3. The signed release was opened on emulators with Android 8 and 14, but has not played on a TV. The same
-   optimised code did, in a build with the debug signature.
-4. TalkBack in Drive's folder chooser, and a listener's judgement of what it says.
+3. The signed `0.2.0` release APK should be opened on emulators (Android 8 and 14) via the release workflow and spot-checked on a TV after merge.
+4. TalkBack in Drive's and Dropbox's folder choosers, and a listener's judgement of what it says.
+5. Monitor Dropbox App Console linked users manually before reaching 50 users (see [DROPBOX.md](DROPBOX.md#production-approval-status-and-checklist)).

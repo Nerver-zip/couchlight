@@ -27,6 +27,29 @@ jobs:
           java-version: 21
           cache: gradle
       - run: scripts/check.sh --host-only
+      - name: Verify release-equivalent build with Dropbox enabled and Drive disabled
+        env:
+          ORG_GRADLE_PROJECT_googleDrive: "false"
+          ORG_GRADLE_PROJECT_DROPBOX_APP_KEY: "synthetic0test0key"
+        run: |
+          ./gradlew --console=plain :app:lintRelease :app:assembleRelease
+          manifest=app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml
+          release=app/build/outputs/apk/release/app-release-unsigned.apk
+          grep -q 'DropboxAuthCallbackActivity' "$manifest"
+          grep -q 'android:scheme="db-synthetic0test0key"' "$manifest"
+          grep -q 'android:host="dev.cloudtv.bridge"' "$manifest"
+          [ "$(unzip -p "$release" 'classes*.dex' | grep -ac 'googleapis\.com/drive')" = 0 ]
+          [ "$(unzip -p "$release" 'classes*.dex' | grep -ac 'api\.dropboxapi\.com')" -gt 0 ]
+          [ "$(unzip -p "$release" 'classes*.dex' | grep -ac 'client_secret')" = 0 ]
+          [ "$(unzip -p "$release" 'classes*.dex' | grep -acE 'dev/cloudtv/app/(FixtureProvider|Probe)|trace\.jsonl')" = 0 ]
+      - name: Verify release publish guard rejects missing or synthetic Dropbox key
+        run: |
+          if ORG_GRADLE_PROJECT_requireDropbox=true ./gradlew --console=plain :app:help; then
+            echo "FAIL: requireDropbox accepted missing key" >&2; exit 1
+          fi
+          if ORG_GRADLE_PROJECT_requireDropbox=true ORG_GRADLE_PROJECT_DROPBOX_APP_KEY=synthetic0test0key ./gradlew --console=plain :app:help; then
+            echo "FAIL: requireDropbox accepted synthetic key" >&2; exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

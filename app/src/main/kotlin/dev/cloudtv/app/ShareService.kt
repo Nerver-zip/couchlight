@@ -15,6 +15,7 @@ import dev.cloudtv.core.AccessLostException
 import dev.cloudtv.core.Library
 import dev.cloudtv.core.MediaServer
 import dev.cloudtv.core.NotSeekableException
+import dev.cloudtv.core.RateLimitedException
 import dev.cloudtv.core.SharedRoot
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -137,6 +138,7 @@ class ShareService : Service() {
             opened -= ref.id
             unavailable[ref.id] = when (e) {
                 is AccessLostException -> Problem.ACCESS_LOST
+                is RateLimitedException -> Problem.RATE_LIMITED
                 is DownloadsFirstException -> Problem.DOWNLOADS_FIRST
                 is NotSeekableException -> Problem.NOT_SEEKABLE
                 else -> Problem.SOURCE_FAILED

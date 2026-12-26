@@ -6,6 +6,41 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val dropboxKeyPattern = Regex("^[a-z0-9]{10,32}$")
+val localPropsText = providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.orElse("")
+val dropboxKeyFromLocal = localPropsText.map { text ->
+    text.lineSequence()
+        .map { it.trim() }
+        .firstOrNull { !it.startsWith("#") && it.startsWith("DROPBOX_APP_KEY=") }
+        ?.substringAfter('=')
+        ?.trim()
+        .orEmpty()
+}
+val dropboxAppKey = providers.gradleProperty("DROPBOX_APP_KEY").map { it.trim() }
+    .orElse(dropboxKeyFromLocal.filter { it.isNotEmpty() })
+    .orElse(providers.environmentVariable("DROPBOX_APP_KEY").map { it.trim() })
+    .orElse("")
+    .get()
+val requireDropbox = providers.gradleProperty("requireDropbox").map { it.toBoolean() }.getOrElse(false)
+val isValidDropboxKey = dropboxKeyPattern.matches(dropboxAppKey)
+val isSyntheticDropboxKey = dropboxAppKey.startsWith("synthetic")
+
+if (requireDropbox && (!isValidDropboxKey || isSyntheticDropboxKey)) {
+    throw GradleException(
+        "Official release requires a valid DROPBOX_APP_KEY (set GitHub repository variable " +
+            "DROPBOX_APP_KEY or local.properties; never use a synthetic key or app secret).",
+    )
+}
+if (!requireDropbox && dropboxAppKey.isNotEmpty() && !isValidDropboxKey) {
+    throw GradleException(
+        "Invalid DROPBOX_APP_KEY format: expected 10-32 lowercase alphanumeric characters " +
+            "(Dropbox public app key, not app secret or db- prefix).",
+    )
+}
+
+val appId = "dev.cloudtv.bridge"
+val dropboxRedirectUri = if (dropboxAppKey.isNotEmpty()) "db-$dropboxAppKey://$appId/oauth2redirect" else ""
+
 android {
     namespace = "dev.cloudtv.app"
     compileSdk {
@@ -13,7 +48,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.cloudtv.bridge"
+        applicationId = appId
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -21,6 +56,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Google refuses the login of an app it does not know, so Drive is only for builds that their owner registered.
         buildConfigField("boolean", "GOOGLE_DRIVE", providers.gradleProperty("googleDrive").getOrElse("false"))
+        // Dropbox uses PKCE with a public app key; empty disables Dropbox cleanly in unconfigured builds.
+        buildConfigField("boolean", "DROPBOX", "${dropboxAppKey.isNotEmpty()}")
+        buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
+        buildConfigField("String", "DROPBOX_REDIRECT_URI", "\"$dropboxRedirectUri\"")
     }
 
     // Offers the languages found in res/ in Android's per-app language setting. English is the default.
@@ -82,6 +121,7 @@ android {
 dependencies {
     implementation(project(":core"))
     implementation(libs.play.services.auth)
+    implementation(libs.androidx.browser)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
@@ -133,4 +173,63 @@ tasks.register<DriveSetup>("driveSetup") {
     dependsOn("validateSigningDebug") // Creates the key when there is none.
     keystore = layout.file(provider { android.signingConfigs.getByName("debug").storeFile })
     packageName = android.defaultConfig.applicationId
+}
+
+/** Emits the Dropbox OAuth redirect activity manifest only when DROPBOX_APP_KEY is configured. */
+abstract class GenerateDropboxManifest : DefaultTask() {
+    @get:Input
+    abstract val appKey: Property<String>
+
+    @get:Input
+    abstract val host: Property<String>
+
+    @get:OutputFile
+    abstract val manifestFile: RegularFileProperty
+
+    @TaskAction
+    fun generate() {
+        val key = appKey.get()
+        val redirectHost = host.get()
+        manifestFile.get().asFile.apply {
+            parentFile.mkdirs()
+            writeText(
+                """
+                <?xml version="1.0" encoding="utf-8"?>
+                <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+                    <application>
+                        <activity
+                            android:name="dev.cloudtv.app.DropboxAuthCallbackActivity"
+                            android:exported="true"
+                            android:launchMode="singleTask"
+                            android:excludeFromRecents="true"
+                            android:noHistory="true"
+                            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+                            <intent-filter>
+                                <action android:name="android.intent.action.VIEW" />
+                                <category android:name="android.intent.category.DEFAULT" />
+                                <category android:name="android.intent.category.BROWSABLE" />
+                                <data
+                                    android:scheme="db-$key"
+                                    android:host="$redirectHost"
+                                    android:path="/oauth2redirect" />
+                            </intent-filter>
+                        </activity>
+                    </application>
+                </manifest>
+                """.trimIndent() + "\n",
+            )
+        }
+    }
+}
+
+if (dropboxAppKey.isNotEmpty()) {
+    androidComponents.onVariants { variant ->
+        val taskName = "generate${variant.name.replaceFirstChar { it.uppercase() }}DropboxManifest"
+        val taskProvider = tasks.register<GenerateDropboxManifest>(taskName) {
+            appKey.set(dropboxAppKey)
+            host.set(appId)
+            manifestFile.set(layout.buildDirectory.file("generated/dropboxManifest/${variant.name}/AndroidManifest.xml"))
+        }
+        variant.sources.manifests.addGeneratedManifestFile(taskProvider, GenerateDropboxManifest::manifestFile)
+    }
 }

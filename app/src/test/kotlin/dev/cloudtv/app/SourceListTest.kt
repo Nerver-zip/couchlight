@@ -41,4 +41,18 @@ class SourceListTest {
 
     @Test
     fun aRepairOfAPlaceRemovedMeanwhileAddsIt() = assertEquals(listOf(series, films), listOf(series).adding(films, insteadOf = "7"))
+
+    @Test
+    fun sameFolderIdAcrossDifferentCloudAccountsIsIsolated() {
+        val acc1 = SourceRef.folder("dropbox", "id:folder1", "Movies", account = "dbid:one")
+        val acc2 = SourceRef.folder("dropbox", "id:folder1", "Movies", account = "dbid:two")
+        assertEquals(listOf(acc1, acc2), listOf(acc1).adding(acc2))
+    }
+
+    @Test
+    fun legacySourceWithoutAccountMatchesSameFolderWhenRepaired() {
+        val legacy = SourceRef("1", "google-drive", "Movies", "root1")
+        val renewed = SourceRef("9", "google-drive", "Movies", "root1", account = "user@example.com")
+        assertEquals(listOf(renewed.copy(id = "1")), listOf(legacy).adding(renewed, insteadOf = "1"))
+    }
 }

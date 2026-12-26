@@ -67,15 +67,23 @@ To add one, translate `app/src/main/res/values/strings.xml` into `values-<langua
 
 ## Adding another provider
 
-Dropbox, OneDrive and similar services fit in without changes to the server, the service or the
-screens:
+OneDrive and similar services fit in without changes to the server, the service or the screens
+(Dropbox and Google Drive already use this interface):
 
 1. Implement `CloudApi` in `core`: list a folder, describe a file, and say which request reads its
-   content. `CloudHttp` adds tokens, retries, limits and range checks. `SecondProviderTest` contains a
-   small example of a service that works differently from Drive.
+   content. `CloudHttp` adds tokens, retries, limits, host allow-listing and range checks.
+   `SecondProviderTest` contains a small example of a service that works differently from Drive.
 2. Implement `CloudProvider` in `app`: its login, its account and the places where choosing a folder
    starts.
 3. Add it to the list in `Providers`.
+
+## Dropbox configuration
+
+Set the public PKCE app key in `local.properties` (`DROPBOX_APP_KEY=...`) or pass
+`-PDROPBOX_APP_KEY=...`. Never commit or pass a Dropbox app secret. When unset, Dropbox is disabled
+and no redirect activity is merged into the manifest. Official releases set the GitHub Actions
+repository variable `DROPBOX_APP_KEY` and fail before signing when it is missing or invalid. See
+[docs/DROPBOX.md](DROPBOX.md) for App Console settings, privacy details, and production review steps.
 
 ## Releases
 
@@ -100,7 +108,7 @@ later version can be installed over an earlier one.
 | Library | Licence | Use |
 | --- | --- | --- |
 | Kotlin, kotlinx.coroutines, kotlinx.serialization | Apache 2.0 | language, state and JSON |
-| Jetpack Compose, Activity, Lifecycle | Apache 2.0 | interface |
+| Jetpack Compose, Activity, Lifecycle, Browser (Custom Tabs) | Apache 2.0 | interface and OAuth browser tabs |
 | Archivo | SIL Open Font License 1.1 | typeface |
 | Google Play services Auth | Android Software Development Kit License | Drive consent only |
 | JUnit 4, AndroidX Test | EPL 1.0, Apache 2.0 | tests only |

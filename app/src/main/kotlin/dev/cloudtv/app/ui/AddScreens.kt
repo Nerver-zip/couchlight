@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.cloudtv.app.BrowseError
 import dev.cloudtv.app.Browser
 import dev.cloudtv.app.R
 import dev.cloudtv.core.MediaEntry
@@ -163,6 +164,7 @@ class ChooserActions(
     val back: () -> Unit = {},
     val choose: () -> Unit = {},
     val retry: () -> Unit = {},
+    val reconnect: () -> Unit = {},
 )
 
 /** Walks through an online provider one folder at a time. */
@@ -207,8 +209,19 @@ fun FolderChooser(path: List<Browser.Crumb>, level: Browser.Level, canChoose: Bo
         ) { (_, shown) ->
             when (shown) {
                 Browser.Level.Loading -> LoadingRows()
-                Browser.Level.Failed -> Note(stringResource(R.string.browse_failed)) {
-                    OutlinedButton(actions.retry, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
+                is Browser.Level.Failed -> when (shown.reason) {
+                    BrowseError.ACCESS_LOST -> Note(stringResource(R.string.browse_access_lost)) {
+                        OutlinedButton(actions.reconnect, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.reconnect)) }
+                    }
+                    BrowseError.RATE_LIMITED -> Note(stringResource(R.string.browse_rate_limited)) {
+                        OutlinedButton(actions.retry, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
+                    }
+                    BrowseError.UNAVAILABLE -> Note(stringResource(R.string.browse_unavailable)) {
+                        OutlinedButton(actions.retry, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
+                    }
+                    BrowseError.OFFLINE -> Note(stringResource(R.string.browse_failed)) {
+                        OutlinedButton(actions.retry, Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.retry)) }
+                    }
                 }
                 is Browser.Level.Loaded ->
                     if (shown.folders.isEmpty()) Note(stringResource(R.string.no_folders)) else Folders(shown.folders, actions.open)

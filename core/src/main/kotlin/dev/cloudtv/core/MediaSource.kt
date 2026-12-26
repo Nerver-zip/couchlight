@@ -26,6 +26,16 @@ data class Listing(val entries: List<MediaEntry>, val loading: Boolean = false)
 /** Access was revoked, expired or never granted. */
 class AccessLostException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
+/** A single item was deleted or moved outside the shared folder. Does not invalidate the root. */
+class ItemNotFoundException(message: String, cause: Throwable? = null) : IOException(message, cause)
+
+/** The provider rate limit persisted past bounded retries. */
+class RateLimitedException(
+    message: String,
+    val retryAfterSeconds: Long? = null,
+    cause: Throwable? = null,
+) : IOException(message, cause)
+
 /** The content cannot be read at an offset, or its length is unknown, so it cannot be served. */
 class NotSeekableException(message: String) : IOException(message)
 

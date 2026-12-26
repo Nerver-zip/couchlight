@@ -18,6 +18,7 @@ enum class Problem(
     NO_WIFI(R.string.problem_no_wifi_title, R.string.problem_no_wifi),
     NETWORK_CHANGED(R.string.problem_network_changed_title, R.string.problem_network_changed),
     ACCESS_LOST(R.string.problem_access_lost_title, R.string.problem_access_lost, R.string.row_access_lost),
+    RATE_LIMITED(R.string.problem_rate_limited_title, R.string.problem_rate_limited, R.string.row_rate_limited),
     DOWNLOADS_FIRST(R.string.problem_downloads_first_title, R.string.problem_downloads_first, R.string.row_downloads_first),
     NOT_SEEKABLE(R.string.problem_not_seekable_title, R.string.problem_not_seekable, R.string.row_not_seekable),
     SOURCE_FAILED(R.string.problem_source_title, R.string.problem_source, R.string.row_source),

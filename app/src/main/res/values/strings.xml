@@ -38,6 +38,7 @@
     <string name="privacy_note">Anyone on this Wi-Fi can watch while you share.</string>
 
     <string name="provider_phone">This phone</string>
+    <string name="provider_dropbox">Dropbox</string>
     <string name="provider_google_drive">Google Drive</string>
     <string name="add_cloud_detail">Stream without downloading</string>
     <string name="add_phone_folder">A folder on this phone</string>
@@ -47,6 +48,8 @@
     <string name="connecting">Connecting…</string>
 
     <string name="google_drive_explanation">Google will ask you to let this app see and download your Drive files. That is the smallest permission that can play movies already in a folder. The app lists your folders so you can choose one, plays only from that one and never changes anything.</string>
+    <string name="dropbox_explanation">Dropbox will ask for read-only access to your folders and files so you can pick an existing folder and stream its videos. That permission covers more than the chosen folder, but Couchlight shares only the folder you pick on your Wi-Fi and never changes or uploads anything.</string>
+    <string name="dropbox_root">Dropbox</string>
     <string name="connect_title">Connect %1$s</string>
     <string name="my_drive">My Drive</string>
     <string name="shared_with_me">Shared with me</string>
@@ -55,13 +58,21 @@
     <string name="open_a_folder">Open a folder to choose it</string>
     <string name="no_folders">No folders inside</string>
     <string name="browse_failed">This folder could not be opened. Check your connection.</string>
+    <string name="browse_access_lost">Your session expired. Reconnect to keep browsing.</string>
+    <string name="browse_rate_limited">The service is busy right now. Try again in a moment.</string>
+    <string name="browse_unavailable">This folder is no longer available.</string>
     <string name="cloud_not_connected">Not connected. You can try again any time.</string>
     <string name="cloud_setup_failed">%1$s did not accept this app. Check your connection. If it keeps happening, the app still has to be registered there.</string>
+    <string name="cloud_auth_failed">%1$s could not complete sign-in. Please try again.</string>
+    <string name="cloud_connection_failed">Could not reach %1$s. Check your connection and try again.</string>
+    <string name="cloud_rate_limited">%1$s is busy right now. Wait a moment and try again.</string>
     <string name="cloud_disconnected">Disconnected</string>
     <string name="cloud_disconnected_locally">Removed from this phone. %1$s could not be reached to end the permission there.</string>
     <string name="use_cloud_instead">That picker downloads the whole movie first. Connect %1$s instead.</string>
     <string name="choose_on_phone">That place downloads the whole movie first. Choose a folder stored on this phone.</string>
     <string name="connect">Connect</string>
+    <string name="reconnect">Reconnect</string>
+    <string name="connected">Connected</string>
     <string name="disconnect">Disconnect</string>
     <string name="not_connected">Not connected</string>
 
@@ -81,6 +92,7 @@
     <string name="settings_version">Version %1$s</string>
 
     <string name="row_access_lost">Access ended. Tap to renew it.</string>
+    <string name="row_rate_limited">Temporarily busy. Tap to try again.</string>
     <string name="row_downloads_first">Downloads whole movies first. Tap to replace.</string>
     <string name="row_not_seekable">Can only be read from start to end.</string>
     <string name="row_source">Could not be opened. Tap to try again.</string>
@@ -92,6 +104,8 @@
     <string name="problem_network_changed">Sharing stopped. Check that this phone is on the same Wi-Fi as your TV, then share again.</string>
     <string name="problem_access_lost_title">Access ended</string>
     <string name="problem_access_lost">The permission to read your movies is gone. Choose the place again.</string>
+    <string name="problem_rate_limited_title">Temporarily limited</string>
+    <string name="problem_rate_limited">The service asked to wait before reading again. Try again in a moment.</string>
     <string name="problem_downloads_first_title">This cannot be streamed</string>
     <string name="problem_downloads_first">The app behind it downloads whole movies first. Connect the service here instead.</string>
     <string name="problem_not_seekable_title">This cannot be streamed</string>
@@ -104,6 +118,7 @@
     <string name="problem_idle">Nobody watched for a while. Share again whenever you like.</string>
 
     <string name="picker_missing">No file picker is available on this device.</string>
+    <string name="browser_missing">No web browser is available on this device.</string>
     <string name="channel_name">Sharing with the TV</string>
     <string name="notification_ready">Ready for your TV</string>
     <string name="notification_ready_text">Choose %1$s on the TV.</string>

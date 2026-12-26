@@ -94,7 +94,8 @@ class MediaTransfer(
                 if (count < 0) throw IOException("source ended early")
                 count
             } catch (e: IOException) {
-                val permanent = e is AccessLostException || e is ContentChangedException || e is NotSeekableException
+                val permanent = e is AccessLostException || e is ContentChangedException ||
+                    e is NotSeekableException || e is ItemNotFoundException
                 if (cancelled || permanent || ++failures > maxRetries) throw e
                 opened = false
                 Thread.sleep(retryDelayMs shl (failures - 1))

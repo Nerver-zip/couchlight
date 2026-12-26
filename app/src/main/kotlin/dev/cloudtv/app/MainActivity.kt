@@ -19,12 +19,14 @@ import androidx.activity.result.contract.ActivityResultContracts.RequestPermissi
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.result.contract.ActivityResultContracts.StartIntentSenderForResult
 import androidx.activity.viewModels
+import androidx.browser.customtabs.CustomTabsIntent
 import dev.cloudtv.app.ui.AppRoot
 import dev.cloudtv.app.ui.AppTheme
 
 /** Hosts the screens and talks to Android's pickers and permission dialogs. */
 class MainActivity : ComponentActivity() {
     private val model: HomeModel by viewModels()
+    private var launchedBrowserAuth = false
 
     private val folderPicker = registerForActivityResult(StartActivityForResult()) { result ->
         result.picked { data -> data.data?.let { model.addPhoneFolder(it, data.flags) } }
@@ -41,6 +43,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        launchedBrowserAuth = savedInstanceState?.getBoolean(KEY_BROWSER_AUTH) == true
         enableEdgeToEdge()
         setContent {
             AppTheme {
@@ -50,16 +53,50 @@ class MainActivity : ComponentActivity() {
                     onShare = ::share,
                     onPickFolder = ::pickFolder,
                     onPickVideos = ::pickVideos,
-                    onConsent = { consent.launch(IntentSenderRequest.Builder(it).build()) },
+                    onConsent = ::launchAuth,
                     onLanguage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ::openLanguage else null,
                 )
             }
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(KEY_BROWSER_AUTH, launchedBrowserAuth)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onStart() {
         super.onStart()
         model.refresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (launchedBrowserAuth) {
+            launchedBrowserAuth = false
+            model.onBrowserReturned()
+        }
+    }
+
+    private fun launchAuth(launch: AuthLaunch) {
+        when (launch) {
+            is AuthLaunch.ConsentIntent -> consent.launch(IntentSenderRequest.Builder(launch.pendingIntent).build())
+            is AuthLaunch.BrowserUrl -> openBrowserAuth(Uri.parse(launch.url))
+        }
+    }
+
+    private fun openBrowserAuth(uri: Uri) {
+        launchedBrowserAuth = true
+        try {
+            CustomTabsIntent.Builder().build().launchUrl(this, uri)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE))
+            } catch (_: ActivityNotFoundException) {
+                launchedBrowserAuth = false
+                model.noBrowser()
+            }
+        }
     }
 
     private fun share() {
@@ -113,6 +150,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val KEY_BROWSER_AUTH = "browser_auth"
+
         /** Asked at most once per process. */
         var askedForNotifications = false
     }

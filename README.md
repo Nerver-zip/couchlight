@@ -4,12 +4,12 @@
 
 # Couchlight
 
-**Your movies, from your phone or Google Drive, on your LG TV.**<br>
+**Your movies, from your phone or Dropbox, on your LG TV.**<br>
 No TV app, no cable, no waiting for a download.
 
 [![Checks](https://github.com/Nerver-zip/couchlight/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Nerver-zip/couchlight/actions/workflows/ci.yml)
 
-[Download](https://github.com/Nerver-zip/couchlight/releases/latest) · [How to use it](#how-to-use-it) · [Google Drive](#google-drive) · [Development](docs/DEVELOPMENT.md)
+[Download](https://github.com/Nerver-zip/couchlight/releases/latest) · [How to use it](#how-to-use-it) · [Dropbox](docs/DROPBOX.md) · [Google Drive](#google-drive) · [Development](docs/DEVELOPMENT.md)
 
 <table>
 <tr>
@@ -35,10 +35,10 @@ No TV app, no cable, no waiting for a download.
 Couchlight makes your phone appear in the TV's own media browser. The TV asks for a movie, and the phone
 passes it along while it plays.
 
-- **Starts right away.** Movies stream as you watch, also from Google Drive. Nothing is downloaded first.
+- **Starts right away.** Movies stream as you watch, including directly from Dropbox (and Google Drive in self-built copies). Nothing is downloaded first.
 - **Works like any player.** Pause and jump with the TV remote.
 - **Leaves your phone alone.** Playback goes on while it is locked.
-- **Several places at once.** Share several folders together, from the phone and from Google Drive.
+- **Several places at once.** Share several folders together, from the phone and Dropbox (plus Google Drive if you build your own copy).
 - **Turns itself off** when nobody watches or the phone leaves the Wi-Fi.
 
 ## Install
@@ -46,8 +46,8 @@ passes it along while it plays.
 You need a phone with Android 8 or later and an LG TV on the same Wi-Fi.
 
 > [!IMPORTANT]
-> The download plays folders and videos that are on your phone. For movies in **Google Drive**, you
-> [build your own copy](#google-drive) instead, in five steps.
+> The download works out of the box with folders and videos on your phone and **Dropbox**. For movies in
+> **Google Drive**, [build your own copy](#google-drive) instead, in five steps.
 
 1. On the phone, download the APK from the [latest release](https://github.com/Nerver-zip/couchlight/releases/latest).
 2. Open it. Android asks once whether your browser may install apps.
@@ -76,6 +76,7 @@ the name the TV shows and how long sharing waits when nobody is watching.
 | --- | --- |
 | The TV does not list Couchlight | Wait 10 seconds and open the list again. Check that both use the same Wi-Fi, and not a guest network. |
 | A movie is listed but does not play | The TV plays the file as it is. MP4 with H.264 video and AAC audio is a safe choice. |
+| Dropbox sign-in or folder access fails | See [the Dropbox guide](docs/DROPBOX.md#unlink-and-recovery) and check that no VPN is blocking local Wi-Fi binding. |
 | Google Drive is missing | The download has none. [Build your own copy](#google-drive). |
 | Google Drive does not accept the app | See [the guide](docs/GOOGLE_DRIVE.md#if-it-does-not-work). |
 
@@ -97,8 +98,10 @@ and takes five steps:
 
 - Movies go straight from the phone to the TV. There is no server in between, no account with Couchlight and
   no tracking.
-- In Google Drive, the app lists folders so that you can choose one, plays only from that one and never
-  changes anything. The TV never receives your Google login.
+- In Dropbox and Google Drive, the app asks only for read access so that you can choose an existing
+  folder, shares only what you pick on your Wi-Fi and never changes anything. Dropbox refresh tokens
+  are encrypted with the Android Keystore and excluded from backups. The TV never receives your
+  login or remote URLs.
 - While you share, anyone on the same Wi-Fi can open the movies, and that connection is not encrypted. Share
   only on networks you trust. Sharing never starts by itself.
 
@@ -116,7 +119,7 @@ scripts/check.sh --host-only           # lint, unit tests and the release audit
 ```
 
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) covers the layout of the code, the checks, releases, translations and how to
-add a provider such as Dropbox or OneDrive.
+add another provider such as OneDrive. [docs/DROPBOX.md](docs/DROPBOX.md) covers Dropbox setup and production approval.
 
 ## Licence
 

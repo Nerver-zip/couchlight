@@ -17,9 +17,14 @@ data class SourceRef(
     /** Null when single videos were chosen. Only the provider may interpret it. */
     val folder: String?,
     val videos: List<String> = emptyList(),
+    /** Stable account identity for cloud providers, preventing cross-account rebinding. */
+    val account: String? = null,
+    /** Optional provider namespace identity for shared or mounted folders. */
+    val namespace: String? = null,
 ) {
     companion object {
-        fun folder(provider: String, folder: String, title: String) = SourceRef(newId(), provider, title, folder)
+        fun folder(provider: String, folder: String, title: String, account: String? = null, namespace: String? = null) =
+            SourceRef(newId(), provider, title, folder, emptyList(), account, namespace)
 
         fun videos(provider: String, videos: List<String>) = SourceRef(newId(), provider, "", null, videos)
 
@@ -32,13 +37,16 @@ data class SourceRef(
  * [insteadOf] is the id of a place that stopped working. What the user picked takes its position.
  */
 fun List<SourceRef>.adding(ref: SourceRef, insteadOf: String? = null): List<SourceRef> {
-    val same = firstOrNull { it.provider == ref.provider && it.folder == ref.folder }
+    val same = firstOrNull { it.provider == ref.provider && it.folder == ref.folder && it.account == ref.account }
     val broken = firstOrNull { it.id == insteadOf }
     return when {
         broken != null && (same == null || same == broken) -> map { if (it == broken) ref.copy(id = broken.id) else it }
         broken != null -> (this - broken).adding(ref)
         same == null -> this + ref
-        else -> map { if (it == same) it.copy(title = ref.title, videos = (it.videos + ref.videos).distinct()) else it }
+        else -> map {
+            if (it == same) it.copy(title = ref.title, videos = (it.videos + ref.videos).distinct(), namespace = ref.namespace ?: it.namespace)
+            else it
+        }
     }
 }
 
@@ -69,7 +77,8 @@ class SourceStore(context: Context) {
         next.forEach { ref ->
             array.put(
                 JSONObject().put("id", ref.id).put("provider", ref.provider).put("title", ref.title)
-                    .putOpt("folder", ref.folder).put("videos", JSONArray(ref.videos)),
+                    .putOpt("folder", ref.folder).put("videos", JSONArray(ref.videos))
+                    .putOpt("account", ref.account).putOpt("namespace", ref.namespace),
             )
         }
         prefs.edit().putString(KEY, array.toString()).apply()
@@ -82,9 +91,13 @@ class SourceStore(context: Context) {
             val item = array.getJSONObject(index)
             val videos = item.getJSONArray("videos")
             SourceRef(
-                item.getString("id"), item.getString("provider"), item.getString("title"),
-                if (item.has("folder")) item.getString("folder") else null,
-                (0 until videos.length()).map(videos::getString),
+                id = item.getString("id"),
+                provider = item.getString("provider"),
+                title = item.getString("title"),
+                folder = if (item.has("folder")) item.getString("folder") else null,
+                videos = (0 until videos.length()).map(videos::getString),
+                account = item.optString("account").takeIf { it.isNotEmpty() },
+                namespace = item.optString("namespace").takeIf { it.isNotEmpty() },
             )
         }
     } catch (_: JSONException) {

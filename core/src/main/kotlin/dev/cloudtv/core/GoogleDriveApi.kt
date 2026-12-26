@@ -20,7 +20,7 @@ class GoogleDriveApi(
     maxRetries: Int = 2,
     backoffMs: Long = 500,
 ) : CloudApi {
-    override val http = CloudHttp(tokens, maxRetries, backoffMs, ::explain)
+    override val http = CloudHttp(tokens, maxRetries, backoffMs, classify = ::explain)
 
     override fun children(folderId: String): List<CloudFile> =
         if (folderId == SHARED_WITH_ME) query("sharedWithMe = true and mimeType = '$FOLDER' and trashed = false", "")

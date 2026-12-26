@@ -4,7 +4,7 @@ Archivo typeface
 Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 SIL Open Font License 1.1, reproduced below.
 
-Material icons, Android Jetpack, Jetpack Compose
+Material icons, Android Jetpack, AndroidX Browser (Custom Tabs), Jetpack Compose
 Copyright Google LLC and The Android Open Source Project
 Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
 
